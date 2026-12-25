@@ -103,6 +103,26 @@ const HAIR = {
     const h = '#3d3a45'; k.loft([[HY + .06, .128, .142, 0, -.01], [HY + .075, .13, .145, 0, -.01], [HY + .22, .115, .125, 0, -.022], [HY + .30, .118, .128, .004, -.03], [HY + .312, .1, .11, .004, -.03]], h, { capB: -.012, seg: 22 }); k.loft([[HY + .058, .125, .14, 0, -.01], [HY + .056, .205, .22, 0, -.004], [HY + .068, .206, .221, 0, -.004], [HY + .078, .12, .135, 0, -.01]], h, { seg: 26 }); k.loft([[HY + .078, .134, .149, 0, -.011], [HY + .115, .131, .145, 0, -.014]], '#8a5a3a', { seg: 22 });
   },
   lund(k, c) { cap(k, c, { w: .93, rx: -.3, th: 1.6 }); for (const s of [-1, 1]) { k.ring(s * .043, HY + .098, .112, .033, .0095, '#a9743a', { rx: -.42, ry: s * .22, seg: 14 }); k.ball(s * .043, HY + .098, .112, .03, '#31545a', { s: [1, 1, .3], rx: -.42, ry: s * .22, seg: 10, hs: 6 }); } k.ring(0, HY + .082, -.008, .128, .008, '#3a2a22', { rx: Math.PI / 2 - .12, seg: 26, s: [1, 1.09, 1] }); },
+  agnes(k, c) {
+    cap(k, c, { w: 1.02 }); for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; k.ball(Math.sin(a) * .118, HY + .1 + Math.cos(a) * -.012, Math.cos(a) * .128 - .008, .029, c, { s: [1.1, .9, 1.1], rz: i, seg: 7, hs: 5, v: .14 }); }
+    for (let i = 0; i < 5; i++) { const a = lerp(-.8, .8, i / 4); k.lock([[Math.sin(a) * .06, HY + .13, .07], [Math.sin(a) * .105, HY + .1, .1 * Math.cos(a) + .012], [Math.sin(a) * .13, HY + .045 - k.r() * .02, .09 * Math.cos(a)]], .017, .005, c, { bulge: .3 }); }
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) k.lock([[s * .11, HY + .05, .03 - i * .04], [s * .135, HY - .01, .03 - i * .045], [s * .12, HY - .075 - k.r() * .03, .02 - i * .04]], .017, .005, c, { bulge: .3 });
+    k.lock([[-.12, HY + .15, -.05], [.14, HY + .17, -.02]], .008, .006, '#7fd0b0'); k.ball(.145, HY + .172, -.02, .017, '#f0b04a', { seg: 8, hs: 6 });
+  },
+  wren(k, c) {
+    cap(k, c, { w: 1.04 }); for (let i = 0; i < 8; i++) { const a = lerp(-1, 1, i / 7); k.lock([[Math.sin(a) * .04, HY + .15, .05], [Math.sin(a) * .09, HY + .12, .06 + Math.cos(a) * .058], [Math.sin(a) * .115, HY + .062 + (i % 2) * .018, .022 + Math.cos(a) * .105]], .025, .009, c, { bulge: .3 }); }
+    for (const s of [-1, 1]) { k.ring(s * .125, HY + .06, -.03, .02, .009, '#3f9a96', { ry: Math.PI / 2, seg: 9 }); for (let i = 0; i < 5; i++) k.lock([[s * .125, HY + .06, -.03], [s * (.17 + i * .008), HY + .075 - i * .02, -.04 + (i - 2) * .02], [s * (.2 + i * .004), HY + .05 - i * .035, -.045 + (i - 2) * .032]], .022, .005, c, { bulge: .4 }); }
+  },
+  hobday(k, c) {
+    cap(k, c, { w: 1.03 }); for (const [y, r, n] of [[.13, .085, 9], [.185, .065, 7], [.23, .04, 5]]) for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; k.ball(Math.sin(a) * r * .8, HY + y, Math.cos(a) * r * .8 - .035, r * .55, c, { seg: 8, hs: 6, v: .1 }); }
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) k.ring(s * .122, HY + .03 - i * .038, .045 - i * .006, .019, .012, c, { ry: Math.PI / 2, seg: 9 }); k.lock([[-.1, HY + .2, -.1], [.12, HY + .23, .02]], .006, .006, '#d9b25a'); k.lock([[.09, HY + .19, -.1], [-.11, HY + .25, .0]], .006, .006, '#d9b25a');
+  },
+  penny(k, c) {
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) k.lock([[s * .1, HY + .055 - (i % 2) * .02, .02 - i * .025], [s * .135, HY + .055, .012 - i * .03], [s * (.155 + k.r() * .01), HY + .03 + k.r() * .03, .0 - i * .034]], .023, .007, c, { bulge: .3 }); for (let i = 0; i < 4; i++) k.lock([[(i - 1.5) * .045, HY + .02, -.122], [(i - 1.5) * .05, HY - .045, -.14]], .022, .008, c);
+    k.ring(0, HY + .072, -.004, .124, .007, '#2c4a44', { rx: Math.PI / 2 - .12, seg: 26, s: [1, 1.08, 1] }); k.ball(0, HY + .088, .118, .115, '#3f8a72', { s: [1.02, .07, .66], rx: .34, seg: 16, hs: 6, v: 0 });
+    for (const s of [-1, 1]) k.ring(s * .043, HY + .012, .128, .029, .0042, '#c9a35a', { ry: s * .16, seg: 18 }); k.lock([[-.014, HY + .016, .138], [.014, HY + .016, .138]], .0035, .0035, '#c9a35a'); for (const s of [-1, 1]) k.lock([[s * .072, HY + .015, .118], [s * .112, HY + .012, .02]], .003, .003, '#c9a35a');
+    for (let i = 0; i < 6; i++) { const x = (i - 2.5) * .012; k.lock([[x, HY - .046, .127 - x * x * 4], [x * 1.7, HY - .058, .128 - x * x * 5]], .008, .004, c, { v: .1 }); }
+  },
   helmet(k) {
     const cu = '#9a6a4c', br = '#c9954c'; k.ball(0, HY + .015, 0, .195, cu, { seg: 26, hs: 18, v: 0, g: .6 }); k.loft([[HY - .1, .165, .165], [HY - .14, .2, .2], [HY - .19, .235, .21], [HY - .24, .29, .2]], cu, { seg: 24, v: 0 });
     k.ring(0, HY - .135, 0, .2, .017, br, { rx: Math.PI / 2, seg: 28 }); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; k.ball(Math.sin(a) * .205, HY - .12, Math.cos(a) * .205, .014, br, { seg: 6, hs: 4 }); }
@@ -158,6 +178,12 @@ const DEF = {
   dilly: { skin: '#dfae92', hairC: '#a8573a', hair: 'dilly', coat: '#4d7f7a', coat2: '#3b6662', sleeve: '#e8d9bd', rolled: true, trousers: '#6a5560', boots: '#5a3a30', apron: '#e9dcc4', stripe: '#b0635a', noFront: true, hem: .3, flare: .12, girth: 1.16, belly: .03, scale: .97, freckles: true, face: { wide: 1.1, jaw: .2, nose: .8 }, blush: .75 },
   teague: { skin: '#cdaf9c', hairC: '#c9c4bd', hair: 'teague', coat: '#77718a', coat2: '#5f5a72', trousers: '#4a4654', boots: '#33292a', scarf: '#8f8a6a', trim: '#4f4a5e', button: '#a9a0b0', hem: .34, flare: .06, girth: .88, scale: 1.07, face: { wide: .92, jaw: .36, nose: 1.5, age: 1, cheek: .4 }, blush: .25, browW: 1.7 },
   lund: { skin: '#b0836a', hairC: '#bdb9b4', hair: 'lund', coat: '#9a5138', coat2: '#8a3822', sleeve: '#b06a4a', rolled: true, trousers: '#3b3540', boots: '#3a2a24', apron: '#6e4a34', noFront: true, hem: .66, flare: .03, girth: .95, scale: 1.09, face: { wide: .93, jaw: .3, nose: 1.35, age: 1, cheek: .5 }, blush: .2, browW: 1.2, brow: '#8f8a86' },
+  agnes: { skin: '#d6a184', hairC: '#c98a5c', hair: 'agnes', coat: '#6f9a58', coat2: '#55803f', sleeve: '#e6d3a4', rolled: true, trousers: '#5a4a5a', boots: '#6a4030', apron: '#c96a4a', stripe: '#d88a54', noFront: true, scarf: '#e8b04a', hem: .36, flare: .1, girth: 1.02, scale: 1.0, freckles: true, face: { wide: 1.03, jaw: .28, nose: 1.05, age: 1 }, blush: .6, brow: '#a06a48' },
+  wren: { skin: '#dba888', hairC: '#c8622e', hair: 'wren', coat: '#d98a3c', coat2: '#3f7a80', cuff: '#3f7a80', trousers: '#4a4a66', boots: '#8a4a3a', collar: '#3f7a80', noFront: true, hem: .66, flare: .06, girth: .98, scale: .7, headK: 1.36, freckles: true, face: { wide: 1.08, jaw: .16, nose: .7 }, blush: .7 },
+  hobday: { skin: '#a8745c', hairC: '#7a6a86', hair: 'hobday', coat: '#8a6aa6', coat2: '#6a4f86', trousers: '#4a3a50', boots: '#33262c', hood: '#d8b6c8', trim: '#5f4678', button: '#e6cf9a', hem: .2, flare: .17, girth: 1.24, belly: .05, scale: .94, face: { wide: 1.12, jaw: .18, nose: .95, noseW: 1.15, age: 1 }, blush: .5, brow: '#5a4c64' },
+  margaret: { skin: '#8c6150', hairC: '#2e2228', hair: 'loose', coat: '#3f5f88', coat2: '#314c70', trousers: '#4a4a58', boots: '#3a2a28', button: '#e0b45a', buttons: 4, double: true, collar: '#d9cdb4', hem: .5, flare: .05, girth: 1.02, scale: 1.04, face: { wide: 1.02, jaw: .3, nose: 1.1 }, blush: .4 },
+  small: { skin: '#8c6150', hairC: '#2e2228', hair: 'wren', coat: '#e0b45a', coat2: '#c8963f', trousers: '#4a4a58', boots: '#7a3a34', noFront: true, hem: .6, flare: .07, girth: 1.06, scale: .58, headK: 1.32, face: { wide: 1.08, jaw: .2, nose: .8 }, blush: .6 },
+  penny: { skin: '#d8b39c', hairC: '#e6e0d4', hair: 'penny', coat: '#3f6f6a', coat2: '#e9dfc8', sleeve: '#e9dfc8', cuff: '#3a3a44', trousers: '#4a4650', boots: '#2a2422', trim: '#2c4f4c', button: '#d9b25a', collar: '#e9dfc8', hem: .74, flare: .03, girth: .9, scale: .88, headK: 1.06, face: { wide: .97, jaw: .36, nose: 1.3, age: 1, cheek: .6 }, blush: .35, browW: 1.5 },
   shear: { skin: '#26383c', hairC: '#333', hair: 'helmet', noHead: true, coat: '#33474a', coat2: '#26383c', glove: '#5b4334', trousers: '#26302f', boots: '#2a2422', belt: '#4a3526', trim: '#1c2a2c', button: '#a8763e', hem: .24, flare: .13, girth: 1.18, scale: 1.24 }
 };
 
@@ -171,6 +197,10 @@ const POSE = {
   hold: { armR: [-.5, 0, -.05], foreR: [-1.25, 0, .15] }, pole: { armR: [-.75, 0, -.25], foreR: [-.75, 0, .1] }, holdBoth: { armR: [-.55, 0, .05], foreR: [-1.05, 0, .3], armL: [-.55, 0, -.05], foreL: [-1.05, 0, -.3] },
   pipe: { armR: [-.75, 0, .12], foreR: [-2.0, 0, .5], armL: [-.35, 0, .05], foreL: [-1.25, 0, -1.1] },
   sit: { drop: -.44, legL: [-1.52, 0, .06], legR: [-1.52, 0, -.06], shinL: [1.5, 0, 0], shinR: [1.42, 0, 0], armL: [-.5, 0, .05], foreL: [-.75, 0, -.35], armR: [-.5, 0, -.05], foreR: [-.75, 0, .35], spine: [.16, 0, 0], head: [.08, 0, 0] },
+  play: { drop: -.44, legL: [-1.52, 0, .06], legR: [-1.4, 0, -.06], shinL: [1.5, 0, 0], shinR: [1.2, 0, 0], armL: [-.7, 0, .02], foreL: [-.95, 0, -.05], armR: [-.85, 0, -.02], foreR: [-.75, 0, .05], spine: [.1, 0, 0] }, play2: { drop: -.44, legL: [-1.4, 0, .06], legR: [-1.52, 0, -.06], shinL: [1.2, 0, 0], shinR: [1.5, 0, 0], armL: [-.9, 0, .12], foreL: [-.68, 0, .1], armR: [-.66, 0, -.12], foreR: [-1.0, 0, -.1], spine: [.16, 0, .03] },
+  poised: { drop: -.44, legL: [-1.52, 0, .06], legR: [-1.52, 0, -.06], shinL: [1.5, 0, 0], shinR: [1.42, 0, 0], armL: [-1.1, 0, .05], foreL: [-.6, 0, 0], armR: [-1.1, 0, -.05], foreR: [-.6, 0, 0], head: [.15, 0, 0] },
+  sketch: { drop: -.44, legL: [-1.52, 0, .06], legR: [-1.52, 0, -.06], shinL: [1.5, 0, 0], shinR: [1.42, 0, 0], armL: [-.5, 0, -.1], foreL: [-1.3, 0, -.4], armR: [-.62, 0, .1], foreR: [-1.05, 0, .35], spine: [.24, 0, 0], head: [.3, 0, 0] },
+  blow: { armR: [-1.05, 0, .1], foreR: [-1.55, 0, .3], armL: [-1.1, 0, -.05], foreL: [-.75, 0, -.2], spine: [.08, 0, 0], head: [.12, 0, 0] },
   kneel: { drop: -.44, legL: [-1.5, 0, .05], shinL: [1.55, 0, 0], legR: [.05, 0, -.05], shinR: [1.62, 0, 0], footR: [.5, 0, 0], spine: [.2, 0, 0] },
   water: { drop: -.44, legL: [-1.5, 0, .1], shinL: [1.55, 0, 0], legR: [.05, 0, -.05], shinR: [1.62, 0, 0], footR: [.5, 0, 0], hips: [.25, 0, 0], spine: [.45, 0, 0], chest: [.15, 0, 0], head: [.1, 0, 0], armR: [-1.05, 0, 0], foreR: [-.15, 0, 0], armL: [-.7, 0, .15], foreL: [-.6, 0, 0] },
   shears: { armR: [-1.15, 0, .15], foreR: [-.7, 0, .2], armL: [-1.1, 0, -.15], foreL: [-.75, 0, -.2] }, point: { armR: [-1.45, 0, -.12], foreR: [-.08, 0, 0] }, pointL: { armL: [-1.45, 0, .12], foreL: [-.08, 0, 0] },
@@ -191,6 +221,7 @@ S.Person = class {
       g = k.mesh(null).geometry; g.setAttribute('skinIndex', new T.BufferAttribute(new Uint16Array(k.SI), 4)); g.setAttribute('skinWeight', new T.BufferAttribute(new Float32Array(k.SW), 4)); g.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.6); S.geoCache.set(id, g);
     }
     const B = this.b = {}, list = []; for (const n of NAMES) { const q = BONES[n], b = new T.Bone(); b.name = n; if (q[0]) { const p = BONES[q[0]]; b.position.set(q[1] - p[1], q[2] - p[2], q[3] - p[3]); B[q[0]].add(b); } else b.position.set(q[1], q[2], q[3]); B[n] = b; list.push(b); }
+    if (d.headK) B.head.scale.setScalar(d.headK);
     this.mat = S.mat({ soft: .22, paint: .5, scale: 1.5, rim: .55, wob: .22, fade: !!o.fade, own: true });
     const m = this.mesh = new T.SkinnedMesh(g, this.mat); m.add(B.hips); m.updateMatrixWorld(true); m.bind(new T.Skeleton(list)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false;
     this.g = new T.Group(); this.g.add(m); const sc = this.sc = d.scale || 1; this.g.scale.setScalar(sc);

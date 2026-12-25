@@ -11,7 +11,7 @@ const flush = (w, k) => {
   put('F', 0, far, { cast: false, receive: false }); put('FA', 1, S.mat({ emit: .9, scale: .12 }), { cast: false }); put('FB', 2, S.mat({ emit: .9, scale: .12 }), { cast: false }); return m;
 };
 const WALLS = ['#9c7f70', '#7f8f86', '#a5896a', '#8a7a8c', '#a0705f', '#8b9488', '#b09a7c'], ROOFS = ['#5d4048', '#6d4a40', '#4a4c5c', '#75503f', '#54465a'];
-S.sets = {};
+S.sets = {}; S.bits = { kits, flush, WALLS, ROOFS, get farCity() { return farCity; }, get gulls() { return gulls; }, get barrel() { return barrel; }, get crate() { return crate; }, get bucket() { return bucket; } };
 
 /* a clock face with movable hands */
 S.clock = (r, o = {}) => {
@@ -124,7 +124,7 @@ S.sets.quay = (w, o = {}) => {
   K.box(-12.3, Y + .06, -.1, .95, .06, 1.9, '#8a6846', { rx: .06 }); for (let i = 0; i < 5; i++) K.box(-12.3, Y + .12, -.8 + i * .38, .95, .03, .05, '#6a4c36');
   H.punt = S.punt(); H.punt.position.set(8.1, .02, 1.0); w.add(H.punt); const chain = new S.Kit(2); for (let i = 0; i < 12; i++) { const t = i / 11; chain.ring(S.lerp(7.3, 7.0, t), S.lerp(Y + .28, .34, t) - Math.sin(t * PI) * .12, S.lerp(-.22, .55, t), .05, .013, '#8a8f8c', { ry: i % 2 ? PI / 2 : 0, seg: 8 }); } H.chain = w.add(chain.mesh()); w.tick((dt, t) => { H.punt.position.y = .02 + Math.sin(t * .9) * .025; H.punt.rotation.x = Math.sin(t * .7) * .02; });
   K.box(7.9, -.4, .12, .08, 1.2, .08, '#6a4c36'); K.box(8.5, -.4, .12, .08, 1.2, .08, '#6a4c36'); for (let i = 0; i < 4; i++) K.box(8.2, -.2 + i * .25, .15, .6, .05, .07, '#8a6846');
-  H.meshes = flush(w, k); w.water = S.makeWater({ z: -20, w: 200, d: 160, deep: o.still ? '#1d4a4e' : '#122a36', rain: o.still ? 0 : 1, amp: o.still ? .35 : .85 }); w.scene.add(w.water);
+  H.meshes = flush(w, k); w.water = S.makeWater({ z: -20, w: 200, d: 160, deep: o.still ? '#1d4a4e' : '#122a36', rain: o.rain !== undefined ? o.rain : o.still ? 0 : 1, amp: o.still ? .35 : .85 }); w.scene.add(w.water);
   H.y = Y; return H;
 };
 

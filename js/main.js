@@ -4,7 +4,7 @@
 const S = window.SG, R = S.R, $ = id => document.getElementById(id);
 
 /* ---------- goals, and Bilge's hints ---------- */
-S.goal = () => {
+const goal1 = () => {
   const f = S.is, G = (id, text, ...hints) => ({ id, text, hints });
   if (!f('pin')) return G('eng', 'Find out what’s wrong with the ferry’s engine.', 'It’s an engine. You’re an engineer. One of you should make the first move.', 'Tap the engine and put your hand in it. She doesn’t bite. Much.');
   if (!f('gotbolt')) return G('bolt', 'Find something to replace the coupling pin.', 'Half-inch brass, long as a finger. Something on that deck is hanging from one.', 'The bell. But the captain wants asking first, and bolts want a spanner. There’s one in the toolbox.');
@@ -25,6 +25,8 @@ S.goal = () => {
   return G('home', 'Go home.', 'Quickly.');
 };
 
+S.goal = () => S.state.ch === 2 ? S.goal2() : goal1();
+
 /* ---------- fitting the screen: held upright, the whole game is turned on its side ---------- */
 S.fit = force => {
   const W = innerWidth, H = innerHeight, coarse = matchMedia('(pointer: coarse)').matches, turned = coarse && H > W * 1.05, g = $('game'), v = S.view; let w = turned ? H : W, h = turned ? W : H; g.classList.toggle('turned', turned);
@@ -33,11 +35,22 @@ S.fit = force => {
 };
 
 /* ---------- title ---------- */
+/* the card at the end of a chapter; waits until the player goes on */
+S.theEnd = async () => { S.save(); const one = S.state.ch !== 2; $('esub').textContent = one ? 'End of chapter one' : 'End of chapter two'; $('eNext').hidden = !one; $('endcard').hidden = false; S.ended = true; await S.until(() => !S.ended); };
 S.toTitle = async () => { S.inTitle = true; S.ui.hud(false); $('endcard').hidden = true; await S.goto('title'); $('title').hidden = false; buttons(); };
-const buttons = () => { const s = S.readSave(), old = s && !s.flags.done && s.flags.intro; $('tload').hidden = true; $('tCont').hidden = !old; $('tNew').hidden = false; $('tNew').textContent = old ? 'New game' : s ? 'Play again' : 'Play'; };
+/* a save that somebody is part of the way through */
+const part = ch => { const s = S.readSave(ch); return s && !s.flags.done && (ch === 2 || s.ch === 2 ? s.flags.open2 : s.flags.intro) ? s : null; };
+const half = () => part() || part(1) || part(2);
+let ask = 0; const buttons = () => {
+  const old = half(), one = S.readSave(1), next = old ? 0 : one && one.flags.done ? 2 : 1, B = (id, on, text, go) => { const e = $(id); e.hidden = !on; if (text) e.textContent = text; e.classList.toggle('go', !!go); }; $('tload').hidden = true; $('tsub').textContent = ask ? S.CHAPTERS[ask] : old ? S.CHAPTERS[old.ch] : S.CHAPTERS[next];
+  /* choosing a chapter that is half played asks first, so that nobody loses their place */
+  B('tCont', ask || old, 'Continue', true); B('tOne', true, ask ? 'Start again' : 'Chapter one', !ask && next === 1); B('tTwo', !ask, 'Chapter two', next === 2); B('tBack', ask);
+};
 S.onCloud = () => { if (S.inTitle && S.ready) buttons(); };
-const begin = async state => { S.A.start(); S.A.play('open'); $('title').hidden = true; S.state = state; S.inTitle = false; S.ui.held = null; S.ui.drawBag(); await S.goto(state.scene, { resume: state.flags.intro }); };
-$('tNew').onclick = () => begin(S.fresh()); $('tCont').onclick = () => begin(S.readSave() || S.fresh()); $('eBack').onclick = () => { S.ended = false; S.toTitle(); };
+const begin = async state => { S.A.start(); S.A.play('open'); $('title').hidden = $('endcard').hidden = true; ask = 0; S.state = state; S.inTitle = false; S.ended = false; S.ui.held = null; S.ui.drawBag(); if (state.ch === 2 && !state.flags.open2) { S.busy++; await S.fade(1, .6); await S.card(...S.CHAPTERS[2].split(': ')); S.busy--; } await S.goto(state.scene, { resume: state.flags.intro }); };
+const pick = ch => { if (part(ch)) { ask = ch; buttons(); } else begin(S.fresh(ch)); };
+$('tOne').onclick = () => ask ? begin(S.fresh(ask)) : pick(1); $('tTwo').onclick = () => pick(2); $('tBack').onclick = () => { ask = 0; buttons(); }; $('tCont').onclick = () => begin((ask ? part(ask) : half()) || S.fresh(ask || 1));
+$('eNext').onclick = () => begin(part(2) || S.fresh(2)); $('eBack').onclick = () => { S.ended = false; S.toTitle(); };
 
 /* ---------- loop, with quality that adapts to the phone ---------- */
 let last = 0, acc = 0, n = 0, slow = 0; const loop = now => {

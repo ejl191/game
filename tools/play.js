@@ -1,5 +1,5 @@
 /* Plays the whole chapter in headless Chromium with real taps.
-   node tools/play.js [w h] [--shots dir] [--from step] [--state file]   (--portrait holds the phone upright) */
+   node tools/play.js [w h] [--chapter 2] [--shots dir] [--from step] [--state file]   (--portrait holds the phone upright) */
 const fs = require('fs'), path = require('path'), { open } = require('./shot.js');
 const A = process.argv.slice(2), opt = (n, d) => { const i = A.indexOf('--' + n); return i < 0 ? d : A[i + 1]; }, nums = A.filter(a => /^\d+$/.test(a)).map(Number);
 const W = nums[0] || 852, H = nums[1] || 393, dir = opt('shots'), speed = +opt('speed', 14), only = opt('only');
@@ -20,7 +20,7 @@ const W = nums[0] || 852, H = nums[1] || 393, dir = opt('shots'), speed = +opt('
   const need = async (e, m) => { if (!await p.evaluate(e)) await fail('expected ' + (m || e)); };
   /* choices: follow window.picks in order, else each unseen topic, else goodbye */
   await p.evaluate(sp => { S.speed = sp; S.auto = .1; S.log = []; S.noDraw = true; window.seenQ = {}; S.autoPick = L => { const k = (window.picks || [])[0]; if (k !== undefined) { const i = L.findIndex(o => o.q.includes(k)); if (i >= 0) { picks.shift(); return i; } } let i = L.findIndex(o => !o.old && !o.bye && !seenQ[S.cur.id + o.q]); if (i < 0) i = L.findIndex(o => o.bye); if (i < 0) i = 0; seenQ[S.cur.id + L[i].q] = 1; return i; }; }, speed);
-  const steps = require('./route.js')({ p, act, use, need, idle, shot, btn, until, tapXY, aim });
+  const steps = require(opt('chapter') === '2' ? './route2.js' : './route.js')({ p, act, use, need, idle, shot, btn, until, tapXY, aim });
   const from = opt('from'), st = opt('state'); let on = !from; if (from) { const s = JSON.parse(fs.readFileSync(st || path.join(dir || '.', 'state-' + from + '.json'))); await p.evaluate(s => { document.getElementById('title').hidden = true; S.inTitle = false; S.state = s; S.goto(s.scene, { resume: true }); }, s); await idle('resume'); }
   for (const [name, f] of steps) { if (name === from) on = true; if (!on) continue; if (dir) fs.writeFileSync(path.join(dir, 'state-' + name + '.json'), await p.evaluate(() => JSON.stringify(S.state))); await f(); await until('S.ended||(S.R.fx.warp.value<.01&&S.R.fx.white.value<.01&&S.R.fx.fade.value<.01&&!S.cam.roll)', 'picture left warped, white, dark or rolled after ' + name, 6000); console.log('ok', name, sec()); if (o.log.some(l => /PAGEERROR|^error/.test(l))) await fail('page errors'); if (only && only.split(',').pop() === name) break; }
   const words = await p.evaluate(() => S.log.join('\n')); if (dir) fs.writeFileSync(path.join(dir, 'script.txt'), words); console.log('lines', words.split('\n').length, 'words', words.split(/\s+/).length, 'game minutes', await p.evaluate(() => (S.time / 60).toFixed(1))); if (bad.length) console.log('NOTES\n' + [...new Set(bad)].join('\n')); console.log(o.log.filter(l => !/ReadPixels|deprecated|GPU stall/.test(l)).join('\n').slice(0, 1500)); await o.close();

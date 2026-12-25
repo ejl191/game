@@ -4,7 +4,7 @@
 const S = window.SG, $ = id => document.getElementById(id);
 const UI = S.ui = { held: null, bagOpen: false };
 const I = { eye: '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>', hand: '<svg viewBox="0 0 24 24"><path d="M7 12V5.5a1.5 1.5 0 0 1 3 0V11 4a1.5 1.5 0 0 1 3 0v7-5.5a1.5 1.5 0 0 1 3 0V12 8a1.5 1.5 0 0 1 3 0v6c0 4-2.5 7-6.5 7-3 0-4.500-1.500-6-4l-2.700-4.500c-.8-1.500 1-2.600 2.100-1.300L7 13"/></svg>', talk: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11h-8l-5 4v-4H4z"/><path d="M8 9.200h8M8 12.300h5"/></svg>', bag: '<svg viewBox="0 0 24 24"><path d="M5 9h14l1 10.500a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19.500z"/><path d="M8.500 9V7a3.500 3.500 0 0 1 7 0v2M4.700 13h14.600"/></svg>', menu: '<svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>', lamp: '<svg viewBox="0 0 24 24"><path d="M12 3v2.500M4.500 6.500l1.800 1.800M19.500 6.500l-1.800 1.800M3 14h2.500M18.500 14H21"/><circle cx="12" cy="14" r="3.600"/><path d="M8 20.500h8"/></svg>', lens: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M8 9.500a3.500 3.500 0 0 1 3-2M15.800 15.800 21 21"/></svg>' };
-S.NAMES = { tove: ['Tove', '#f0b04a'], other: ['Tove', '#f3dd9a'], captain: ['Captain Dunnock', '#9db8e6'], dilly: ['Dilly Prue', '#f0927a'], teague: ['Mr Teague', '#c3b8dc'], lund: ['Perpetua Lund', '#e89a6a'], bilge: ['Bilge', '#d8d05a'], shear: ['The Shearwater', '#8fd0c4'], none: ['', '#fff'] };
+S.NAMES = { tove: ['Tove', '#f0b04a'], other: ['Tove', '#f3dd9a'], captain: ['Captain Dunnock', '#9db8e6'], dilly: ['Dilly Prue', '#f0927a'], teague: ['Mr Teague', '#c3b8dc'], lund: ['Perpetua Lund', '#e89a6a'], bilge: ['Bilge', '#d8d05a'], shear: ['The Shearwater', '#8fd0c4'], agnes: ['Agnes Lund', '#b8d47a'], wren: ['Wren Hobday', '#f2a36a'], hobday: ['Mrs Hobday', '#c8a8e0'], penny: ['Mr Penny', '#a8d8cc'], capA: ['Captain Dunnock', '#9db8e6'], none: ['', '#fff'] };
 S.cssPt = (cx, cy) => { const g = S.view; return g.turned ? [cy, g.vw - cx] : [cx, cy]; };
 
 /* a promise that a tap resolves */
@@ -12,7 +12,7 @@ let tapWait = null; S.tapped = () => { if (!tapWait || performance.now() < tapWa
 const untilTap = (min, extra) => new Promise(r => { if (S.auto) { S.wait(S.auto).then(r); return; } const w = tapWait = { r, t: performance.now() + min }; if (extra) extra(() => { if (tapWait === w) { tapWait = null; r(); } }); });
 
 S.say = async (who, text, face) => {
-  const c = S.cur, p = c && c.ppl[who], n = S.NAMES[who]; if (p && face) p.face = face; if (c && c.conv && !c.camLock) S.convCam(who);
+  const c = S.cur, p = c && c.ppl[who], n = S.NAMES[who]; if (p && face) p.face = face; if (c && c.cross && p) S.overWater(p); else if (c && c.conv && !c.camLock) S.convCam(who);
   $('who').textContent = who === 'teague' && S.is('corin') ? 'Corin Teague' : n[0]; $('who').style.color = n[1]; const L = $('line'); L.textContent = ''; text.split('*').forEach((s, i) => { if (i % 2) { const e = document.createElement('em'); e.textContent = s; L.append(e); } else L.append(s); });
   $('talk').hidden = false; $('caption').classList.remove('on'); S.A.speak(who, text); if (S.log) S.log.push(n[0] + ': ' + text);
   let open = true; if (p) { p.talking = true; S.wait(Math.max(.9, text.length * .048)).then(() => { if (open) p.talking = false; }); }
@@ -25,6 +25,8 @@ S.choose = opts => new Promise(r => {
   opts.forEach((o, i) => { const e = document.createElement('button'); e.type = 'button'; e.textContent = o.q; if (o.old) e.className = 'old'; if (o.bye) e.className = 'bye'; e.onclick = () => { S.A.play('tap'); b.hidden = true; r(i); }; b.append(e); }); b.hidden = false;
   if (S.autoPick) S.wait(.05).then(() => { const i = S.autoPick(opts); if (i !== undefined && !b.hidden) { b.hidden = true; r(i); } });
 });
+/* a card between chapters, on black */
+S.card = async (a, b, sec = 3.4) => { const e = $('card'); $('ca').textContent = a; $('cb').textContent = b; e.hidden = false; await S.wait(.1); e.classList.add('on'); await Promise.race([S.wait(sec), untilTap(900)]); e.classList.remove('on'); await S.wait(.7); e.hidden = true; };
 let toastN = 0; S.toast = (t, icon, sec = 2.2) => { const e = $('toast'), n = ++toastN; e.replaceChildren(); if (icon && S.icons[icon]) { const i = new Image(); i.src = S.icons[icon]; i.alt = ''; e.append(i); } e.append(t); e.classList.add('on'); S.wait(sec).then(() => { if (n === toastN) e.classList.remove('on'); }); };
 
 /* ---------- satchel ---------- */

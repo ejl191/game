@@ -37,8 +37,11 @@ S.wait = sec => S.tween(sec, () => {});
 S.until = test => new Promise(res => { const off = S.onTick(() => { if (test()) { off(); res(); } }); });
 
 /* ---------- state ---------- */
-const KEY = 'saltglass.save.v1', SET = 'saltglass.settings.v1';
-S.fresh = () => ({ v: 1, scene: 'ferry', flags: {}, inv: [], asked: {}, stamp: 0 });
+const KEYS = { 1: 'saltglass.save.v1', 2: 'saltglass.save.ch2.v1' }, SET = 'saltglass.settings.v1';
+S.CHAPTERS = { 1: 'Chapter one: The lag', 2: 'Chapter two: Slack water' };
+S.fresh = (ch = 1) => ch === 2
+  ? { v: 1, ch: 2, scene: 'deck2', flags: { intro: 1, lens: 1, corin: 1, spliced: 1 }, inv: ['pin'], asked: {}, stamp: 0 }
+  : { v: 1, ch: 1, scene: 'ferry', flags: {}, inv: [], asked: {}, stamp: 0 };
 S.state = S.fresh();
 S.is = f => !!S.state.flags[f];
 S.val = f => S.state.flags[f];
@@ -49,30 +52,34 @@ try { Object.assign(S.settings, JSON.parse(localStorage.getItem(SET) || '{}')); 
 S.saveSettings = () => { try { localStorage.setItem(SET, JSON.stringify(S.settings)); } catch (e) { /* private mode */ } };
 
 const valid = d => d && d.v === 1 && typeof d.scene === 'string' && d.flags && Array.isArray(d.inv);
-S.readSave = () => {
+/* the save of one chapter, or with no argument the one played last */
+S.readSave = ch => {
+  if (!ch) { const a = S.readSave(1), b = S.readSave(2); return a && b ? (b.stamp > a.stamp ? b : a) : a || b; }
   let best = null;
-  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (valid(d)) best = d; } catch (e) { /* none */ }
-  if (valid(cloud.data) && (!best || cloud.data.stamp > best.stamp)) best = cloud.data;
-  return best && JSON.parse(JSON.stringify(best));
+  try { const d = JSON.parse(localStorage.getItem(KEYS[ch]) || 'null'); if (valid(d)) best = d; } catch (e) { /* none */ }
+  const c = cloud.data[ch]; if (valid(c) && (!best || c.stamp > best.stamp)) best = c;
+  if (!best) return null;
+  best = JSON.parse(JSON.stringify(best)); best.ch = ch; return best;
 };
 S.save = () => {
   if (S.noSave) return;
   S.state.stamp = Date.now();
-  const s = JSON.stringify(S.state);
-  try { localStorage.setItem(KEY, s); } catch (e) { /* cloud copy may still work */ }
-  cloud.push(s);
+  const s = JSON.stringify(S.state), ch = S.state.ch || 1;
+  try { localStorage.setItem(KEYS[ch], s); } catch (e) { /* cloud copy may still work */ }
+  cloud.push(ch, s);
 };
 
 /* A second copy of the save goes to the page's own private database when claude.ai offers one,
    because a phone may clear a page's local storage. The game never waits for it. */
-const cloud = { ref: null, data: null, want: null, busy: false, last: '',
-  async push(s) {
-    this.want = s;
+const cloud = { ref: null, data: {}, want: {}, busy: false, last: '',
+  async push(ch, s) {
+    if (ch) this.want[ch] = s;
     if (!this.ref || this.busy) return;
     this.busy = true;
-    while (this.want && this.want !== this.last) {
-      const w = this.want;
-      try { await this.ref.set({ save: w }); this.last = w; } catch (e) { break; }
+    for (;;) {
+      const d = {}; if (this.want[1]) d.save = this.want[1]; if (this.want[2]) d.save2 = this.want[2];
+      const w = JSON.stringify(d); if (w === '{}' || w === this.last) break;
+      try { await this.ref.set(d); this.last = w; } catch (e) { break; }
       await new Promise(r => setTimeout(r, 1500));
     }
     this.busy = false;
@@ -86,9 +93,9 @@ S.cloudReady = (async () => {
     if (!id) return;
     const ref = db.doc('data/users/' + id + '/saltglass');
     const snap = await ref.get();
-    if (snap.exists) { try { const d = JSON.parse(snap.data().save); if (valid(d)) cloud.data = d; } catch (e) { /* ignore a broken copy */ } }
-    cloud.ref = ref;
-    if (cloud.want) cloud.push(cloud.want);
+    if (snap.exists) { const D = snap.data(); for (const [ch, k] of [[1, 'save'], [2, 'save2']]) try { const d = JSON.parse(D[k]); if (valid(d)) { cloud.data[ch] = d; if (!cloud.want[ch]) cloud.want[ch] = D[k]; } } catch (e) { /* none, or a broken copy */ } }
+    const had = JSON.stringify(cloud.want); cloud.ref = ref;
+    if (had !== '{}' && S.state.stamp) cloud.push();
     if (S.onCloud) S.onCloud();
   } catch (e) { /* local save only */ }
 })();
