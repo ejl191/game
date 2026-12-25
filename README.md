@@ -1,6 +1,6 @@
 # Saltglass
 
-A 3D adventure game for phones, in the spirit of the classic story adventures. Chapters one and two are finished, and each keeps its own save.
+A 3D adventure game for phones, in the spirit of the classic story adventures. The story is complete in four chapters, about half an hour each, and each chapter keeps its own save.
 
 You play Tove Marrack, a ferry mechanic in a half-drowned city whose reflection has started to run late. The story, characters, music and graphics are original. Every model, texture and sound is made in code, so there are no asset files.
 
@@ -23,13 +23,13 @@ Plain scripts with no build step, loaded in order by `index.html` and sharing on
 | --- | --- |
 | `js/core.js` | maths, clock, game state, saving |
 | `js/render.js` | painterly renderer: materials, sky, water, mirror pass, brush pass |
-| `js/kit.js`, `js/sets.js`, `js/sets2.js` | modelling tools and the places built with them |
+| `js/kit.js`, `js/sets.js` to `js/sets4.js` | modelling tools and the places built with them |
 | `js/people.js` | characters, poses, faces |
 | `js/audio.js` | music and sounds, synthesised as you play |
 | `js/ui.js`, `js/items.js` | words, choices, satchel, menu |
 | `js/game.js` | scenes, walking, cameras, tapping, the script language |
-| `js/scenes/` | the chapters: `ferry` to `still` are chapter one, `deck2` to `end2` chapter two |
-| `js/main.js`, `js/goals2.js` | the title, the main loop, and each chapter's goals and hints |
+| `js/scenes/` | the chapters. The order they load in `index.html` is the order they are played in |
+| `js/main.js`, `js/goals2.js` to `js/goals4.js` | the title, the main loop, and each chapter's goals and hints |
 
 There are two worlds in every place. Each frame draws one directly and the other in the water, using layers: 0 is in both, 1 only above, 2 only below, 3 only through the saltglass. `S.side(true)` takes the picture from the upper side for a moment, and `S.across(true)` cuts between the two while people talk through the water.
 
@@ -39,9 +39,9 @@ There are two worlds in every place. Each frame draws one directly and the other
 
     node tools/play.js 852 393                 # width and height of the phone
     node tools/play.js 393 852 --shots out     # held upright, with pictures
-    node tools/play.js 852 393 --chapter 2     # chapter two
+    node tools/play.js 852 393 --chapter 4     # chapter four
 
-`--from <step>` starts from a state saved by an earlier run with `--shots`, and `--only <step>` stops after that step, so parts can be run side by side. The steps are in `tools/route.js` and `tools/route2.js`. `tools/monkey.js` taps at random from a saved state, looking for errors and dead ends.
+`--from <step>` starts from a state saved by an earlier run with `--shots`, and `--only <step>` stops after that step, so parts can be run side by side. The steps are in `tools/route.js` to `tools/route4.js`. `tools/monkey.js` taps at random from a saved state, looking for errors and dead ends.
 
 ## Licences
 
