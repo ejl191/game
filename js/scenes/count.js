@@ -73,7 +73,7 @@ async function penny(c) {
     { id: 'p1', q: 'Who was the first person you cut?', run: 'P: A bell-ringer, in the spring. I started where I thought it wouldn’t show.\nP(sad): It *shows*, doesn’t it?\nT: Every time.' },
     { id: 'p2', q: 'Why the suit?', run: 'P: You try telling people the end of the world in a waistcoat.\nP: And it’s very quiet in there. You can’t hear them *humming*.' },
     { id: 'p3', q: 'Why is everybody’s tag so nice?', run: 'P: One wants to be accurate.\nT: “Never once on time, and always sorry”?\nP: That’s *accurate*.' },
-    { id: 'p4', q: 'You’re from down here too, aren’t you?', run: 'P: Second column, last line. I entered myself at ten past four in the morning.\nT: So you’re a copy.\nP: Oh, certainly. I’m the only one I’ve ever been *sure* about.' },
+    { id: 'p4', q: 'You’re from down here too, aren’t you?', run: 'P: Second column, last line. I entered myself at ten past four, last of all.\nT: So you’re a copy.\nP: Oh, certainly. I’m the only one I’ve ever been *sure* about.' },
     { id: 'p5', q: 'What would happen if you got it wrong?', when: () => !S.is('balanced'), run: 'P: Then I’d have drowned a city full of people, to be tidy.\n~.6\nP: That’s why I’ve checked it.' },
     { id: 'p6', q: 'What sort of small thing is it short by?', when: () => S.is('short') && !S.is('balanced'), run: 'P: Something nobody *told* anybody to do, I suppose. That’s what all the rest are.\nT: Have *you* got one?\nP: Me? No. I’ve never done a thing that wasn’t in the book.\n~.7\nT: Haven’t you.' }
   ], 'Hold on. Let me look at that scale.');

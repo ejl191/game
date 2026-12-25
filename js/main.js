@@ -25,7 +25,7 @@ const goal1 = () => {
   return G('home', 'Go home.', 'Quickly.');
 };
 
-S.goal = () => S.state.ch === 2 ? S.goal2() : goal1();
+S.goal = () => (S['goal' + S.state.ch] || goal1)();
 
 /* ---------- fitting the screen: held upright, the whole game is turned on its side ---------- */
 S.fit = force => {
@@ -35,22 +35,25 @@ S.fit = force => {
 };
 
 /* ---------- title ---------- */
+const LAST = 4, NUM = ['', 'one', 'two', 'three', 'four'];
 /* the card at the end of a chapter; waits until the player goes on */
-S.theEnd = async () => { S.save(); const one = S.state.ch !== 2; $('esub').textContent = one ? 'End of chapter one' : 'End of chapter two'; $('eNext').hidden = !one; $('endcard').hidden = false; S.ended = true; await S.until(() => !S.ended); };
-S.toTitle = async () => { S.inTitle = true; S.ui.hud(false); $('endcard').hidden = true; await S.goto('title'); $('title').hidden = false; buttons(); };
+S.theEnd = async () => { S.save(); const ch = S.state.ch || 1; $('esub').textContent = ch < LAST ? 'End of chapter ' + NUM[ch] : 'The end'; $('eNext').hidden = ch >= LAST; if (ch < LAST) $('eNext').textContent = 'On to chapter ' + NUM[ch + 1]; $('endcard').hidden = false; S.ended = true; await S.until(() => !S.ended); };
+S.toTitle = async () => { S.inTitle = true; S.ui.hud(false); $('endcard').hidden = true; await S.goto('title'); $('title').hidden = false; ask = 0; list = false; buttons(); };
 /* a save that somebody is part of the way through */
-const part = ch => { const s = S.readSave(ch); return s && !s.flags.done && (ch === 2 || s.ch === 2 ? s.flags.open2 : s.flags.intro) ? s : null; };
-const half = () => part() || part(1) || part(2);
-let ask = 0; const buttons = () => {
-  const old = half(), one = S.readSave(1), next = old ? 0 : one && one.flags.done ? 2 : 1, B = (id, on, text, go) => { const e = $(id); e.hidden = !on; if (text) e.textContent = text; e.classList.toggle('go', !!go); }; $('tload').hidden = true; $('tsub').textContent = ask ? S.CHAPTERS[ask] : old ? S.CHAPTERS[old.ch] : S.CHAPTERS[next];
+const opened = s => s.flags[s.ch === 1 ? 'intro' : 'open' + s.ch];
+const part = ch => { const s = S.readSave(ch); return s && !s.flags.done && opened(s) ? s : null; };
+const half = () => { const s = part(); return s || [1, 2, 3, 4].map(part).reduce((a, b) => (b && (!a || b.stamp > a.stamp) ? b : a), null); };
+let ask = 0, list = false; const buttons = () => {
+  const old = half(), last = S.readSave(), next = old ? 0 : last && last.flags.done && last.ch < LAST ? last.ch + 1 : 1, main = !ask && !list, B = (id, on, text) => { const e = $(id); e.hidden = !on; if (text) e.textContent = text; };
+  $('tload').hidden = true; $('tbtns').classList.toggle('list', list && !ask); $('tsub').textContent = ask ? S.CHAPTERS[ask] : list ? 'Which chapter?' : S.CHAPTERS[old ? old.ch : next];
   /* choosing a chapter that is half played asks first, so that nobody loses their place */
-  B('tCont', ask || old, 'Continue', true); B('tOne', true, ask ? 'Start again' : 'Chapter one', !ask && next === 1); B('tTwo', !ask, 'Chapter two', next === 2); B('tBack', ask);
+  B('tGo', main || ask, ask || old ? 'Continue' : 'Chapter ' + NUM[next]); B('tNew', ask); B('tList', main); for (let i = 1; i <= LAST; i++) B('tCh' + i, list && !ask, i + '. ' + S.CHAPTERS[i].split(': ')[1]); B('tBack', !main);
 };
 S.onCloud = () => { if (S.inTitle && S.ready) buttons(); };
-const begin = async state => { S.A.start(); S.A.play('open'); $('title').hidden = $('endcard').hidden = true; ask = 0; S.state = state; S.inTitle = false; S.ended = false; S.ui.held = null; S.ui.drawBag(); if (state.ch === 2 && !state.flags.open2) { S.busy++; await S.fade(1, .6); await S.card(...S.CHAPTERS[2].split(': ')); S.busy--; } await S.goto(state.scene, { resume: state.flags.intro }); };
+const begin = async state => { S.A.start(); S.A.play('open'); $('title').hidden = $('endcard').hidden = true; ask = 0; list = false; S.state = state; S.inTitle = false; S.ended = false; S.ui.held = null; S.ui.drawBag(); if (state.ch > 1 && !opened(state)) { S.busy++; await S.fade(1, .6); await S.card(...S.CHAPTERS[state.ch].split(': ')); S.busy--; } await S.goto(state.scene, { resume: state.flags.intro }); };
 const pick = ch => { if (part(ch)) { ask = ch; buttons(); } else begin(S.fresh(ch)); };
-$('tOne').onclick = () => ask ? begin(S.fresh(ask)) : pick(1); $('tTwo').onclick = () => pick(2); $('tBack').onclick = () => { ask = 0; buttons(); }; $('tCont').onclick = () => begin((ask ? part(ask) : half()) || S.fresh(ask || 1));
-$('eNext').onclick = () => begin(part(2) || S.fresh(2)); $('eBack').onclick = () => { S.ended = false; S.toTitle(); };
+$('tGo').onclick = () => { const old = ask ? part(ask) : half(); if (old) return begin(old); const s = S.readSave(); begin(S.fresh(ask || (s && s.flags.done && s.ch < LAST ? s.ch + 1 : 1))); }; $('tNew').onclick = () => begin(S.fresh(ask)); $('tList').onclick = () => { S.A.play('tap'); list = true; buttons(); }; for (let i = 1; i <= LAST; i++) $('tCh' + i).onclick = () => pick(i); $('tBack').onclick = () => { if (ask) ask = 0; else list = false; buttons(); };
+$('eNext').onclick = () => { const n = Math.min(LAST, (S.state.ch || 1) + 1); begin(part(n) || S.fresh(n)); }; $('eBack').onclick = () => { S.ended = false; S.toTitle(); };
 
 /* ---------- loop, with quality that adapts to the phone ---------- */
 let last = 0, acc = 0, n = 0, slow = 0; const loop = now => {

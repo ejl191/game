@@ -37,15 +37,17 @@ S.wait = sec => S.tween(sec, () => {});
 S.until = test => new Promise(res => { const off = S.onTick(() => { if (test()) { off(); res(); } }); });
 
 /* ---------- state ---------- */
-const KEYS = { 1: 'saltglass.save.v1', 2: 'saltglass.save.ch2.v1' }, SET = 'saltglass.settings.v1';
-S.CHAPTERS = { 1: 'Chapter one: The lag', 2: 'Chapter two: Slack water' };
-S.fresh = (ch = 1) => ch === 2
-  ? { v: 1, ch: 2, scene: 'deck2', flags: { intro: 1, lens: 1, corin: 1, spliced: 1 }, inv: ['pin'], asked: {}, stamp: 0 }
-  : { v: 1, ch: 1, scene: 'ferry', flags: {}, inv: [], asked: {}, stamp: 0 };
+const KEYS = { 1: 'saltglass.save.v1', 2: 'saltglass.save.ch2.v1', 3: 'saltglass.save.ch3.v1', 4: 'saltglass.save.ch4.v1' }, COPY = { 1: 'save', 2: 'save2', 3: 'save3', 4: 'save4' }, SET = 'saltglass.settings.v1';
+S.CHAPTERS = { 1: 'Chapter one: The lag', 2: 'Chapter two: Slack water', 3: 'Chapter three: Back in an hour', 4: 'Chapter four: Wednesday' };
+const START = { 1: ['ferry', {}, []], 2: ['deck2', { intro: 1, lens: 1, corin: 1, spliced: 1 }, ['pin']], 3: ['shop', { intro: 1, lens: 1, corin: 1 }, ['ledger', 'reel']], 4: ['deck4', { intro: 1, corin: 1 }, []] };
+/* every chapter starts from the same point, whatever was done in the one before */
+S.fresh = (ch = 1) => ({ v: 1, ch, scene: START[ch][0], flags: Object.assign({}, START[ch][1]), inv: [...START[ch][2]], asked: {}, stamp: 0 });
 S.state = S.fresh();
 S.is = f => !!S.state.flags[f];
 S.val = f => S.state.flags[f];
 S.set = (f, v = 1) => { S.state.flags[f] = v; };
+/* the next of a few lines, going round */
+S.cyc = (k, L) => { const n = S.val(k) || 0; S.set(k, n + 1); return L[n % L.length]; };
 
 S.settings = { music: 0.8, sound: 0.9, voices: false, text: 1, quality: 'auto' };
 try { Object.assign(S.settings, JSON.parse(localStorage.getItem(SET) || '{}')); } catch (e) { /* private mode */ }
@@ -54,7 +56,7 @@ S.saveSettings = () => { try { localStorage.setItem(SET, JSON.stringify(S.settin
 const valid = d => d && d.v === 1 && typeof d.scene === 'string' && d.flags && Array.isArray(d.inv);
 /* the save of one chapter, or with no argument the one played last */
 S.readSave = ch => {
-  if (!ch) { const a = S.readSave(1), b = S.readSave(2); return a && b ? (b.stamp > a.stamp ? b : a) : a || b; }
+  if (!ch) return [1, 2, 3, 4].map(S.readSave).reduce((a, b) => (b && (!a || b.stamp > a.stamp) ? b : a), null);
   let best = null;
   try { const d = JSON.parse(localStorage.getItem(KEYS[ch]) || 'null'); if (valid(d)) best = d; } catch (e) { /* none */ }
   const c = cloud.data[ch]; if (valid(c) && (!best || c.stamp > best.stamp)) best = c;
@@ -77,7 +79,7 @@ const cloud = { ref: null, data: {}, want: {}, busy: false, last: '',
     if (!this.ref || this.busy) return;
     this.busy = true;
     for (;;) {
-      const d = {}; if (this.want[1]) d.save = this.want[1]; if (this.want[2]) d.save2 = this.want[2];
+      const d = {}; for (const k in COPY) if (this.want[k]) d[COPY[k]] = this.want[k];
       const w = JSON.stringify(d); if (w === '{}' || w === this.last) break;
       try { await this.ref.set(d); this.last = w; } catch (e) { break; }
       await new Promise(r => setTimeout(r, 1500));
@@ -93,7 +95,7 @@ S.cloudReady = (async () => {
     if (!id) return;
     const ref = db.doc('data/users/' + id + '/saltglass');
     const snap = await ref.get();
-    if (snap.exists) { const D = snap.data(); for (const [ch, k] of [[1, 'save'], [2, 'save2']]) try { const d = JSON.parse(D[k]); if (valid(d)) { cloud.data[ch] = d; if (!cloud.want[ch]) cloud.want[ch] = D[k]; } } catch (e) { /* none, or a broken copy */ } }
+    if (snap.exists) { const D = snap.data(); for (const ch in COPY) try { const k = COPY[ch], d = JSON.parse(D[k]); if (valid(d)) { cloud.data[ch] = d; if (!cloud.want[ch]) cloud.want[ch] = D[k]; } } catch (e) { /* none, or a broken copy */ } }
     const had = JSON.stringify(cloud.want); cloud.ref = ref;
     if (had !== '{}' && S.state.stamp) cloud.push();
     if (S.onCloud) S.onCloud();

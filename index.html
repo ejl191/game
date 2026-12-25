@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Saltglass</title>
-<meta name="claude:search" content="Saltglass is an original 3D point-and-click adventure game, with the first two chapters of a longer story. You play a ferry mechanic in a half-drowned city whose reflection has started to lag. Tap to walk, talk, collect and combine objects, and solve puzzles that use the difference between the world and its reflection. Chapter one, The lag, is about what is wrong with the water; chapter two, Slack water, is set on the other side of it. Painterly storybook look with rain, lamplight and golden water. Made for phones held sideways; in the spirit of classic story adventures such as The Longest Journey.">
+<meta name="claude:search" content="Saltglass is an original 3D point-and-click adventure game, a complete story in four chapters. You play a ferry mechanic in a half-drowned city whose reflection has started to lag. Tap to walk, talk, collect and combine objects, and solve puzzles that use the difference between the world and its reflection. The chapters are The lag, Slack water, Back in an hour and Wednesday. Painterly storybook look with rain, lamplight and golden water. Made for phones held sideways; in the spirit of classic story adventures such as The Longest Journey.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1014">
 <link rel="stylesheet" href="css/style.css">
@@ -29,7 +29,7 @@
     <div id="choices" hidden></div>
     <div id="title">
       <div id="tbox"><h1>Saltglass</h1><p id="tsub">Chapter one: The lag</p>
-        <div id="tbtns"><button id="tCont" type="button" hidden>Continue</button><button id="tOne" type="button" hidden>Chapter one</button><button id="tTwo" type="button" hidden>Chapter two</button><button id="tBack" type="button" hidden>Back</button><span id="tload">Filling the canals</span></div></div>
+        <div id="tbtns"><button id="tGo" class="go" type="button" hidden>Continue</button><button id="tNew" type="button" hidden>Start again</button><button id="tList" type="button" hidden>Chapters</button><button id="tCh1" type="button" hidden></button><button id="tCh2" type="button" hidden></button><button id="tCh3" type="button" hidden></button><button id="tCh4" type="button" hidden></button><button id="tBack" type="button" hidden>Back</button><span id="tload">Filling the canals</span></div></div>
       <claude-share id="tshare"></claude-share>
       <p id="tturn">Turn your phone sideways</p>
     </div>
@@ -45,6 +45,7 @@
 <script src="js/people.js"></script>
 <script src="js/sets.js"></script>
 <script src="js/sets2.js"></script>
+<script src="js/sets3.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/items.js"></script>
 <script src="js/ui.js"></script>
@@ -61,7 +62,13 @@
 <script src="js/scenes/under.js"></script>
 <script src="js/scenes/count.js"></script>
 <script src="js/scenes/end2.js"></script>
+<script src="js/scenes/shop.js"></script>
+<script src="js/scenes/deck3.js"></script>
+<script src="js/scenes/rock.js"></script>
+<script src="js/scenes/lamp.js"></script>
+<script src="js/scenes/gate3.js"></script>
 <script src="js/goals2.js"></script>
+<script src="js/goals3.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

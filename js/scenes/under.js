@@ -13,9 +13,8 @@ const setup = c => {
   const k = new S.Kit(3); k.tube([[0, 0, 0], [-.05, .5, -.02], [-.5, 1.7, -.1], [-1.0, 3.6, .1], [-1.3, 6.4, 0], [-1.4, 11, -.2]], .05, '#b0563c', { seg: 40, rs: 8 }); const hose = w.add(k.mesh()), bub = w.add(S.specks({ n: 22, box: [0, .1, 0, .22, 3.6, .22], size: .11, col: '#eafff8', vel: [0, 1.5, 0], sway: .1, k: 1.2 })); w.tick((dt, t) => { const e = h.b.head.getWorldPosition(c.tmp || (c.tmp = new T.Vector3())), x = e.x * c.flip, y = e.y + .4; hose.position.set(x, y, e.z - .03); hose.rotation.z = Math.sin(t * .7) * .03; bub.position.set(x + .05, y, e.z); });
   H.inside.material.opacity = clear() ? 1 : 0; if (S.is('indoor')) H.door.rotation.y = -1.2;
   /* sixty-one years ago, through the saltglass */
-  const m = c.add('margaret', 'margaret', { x: -8.9, z: -2.5, ry: .5, pose: 'hold', layer: 3 }); m.rest = 'hold'; m.fixed = true; m.hold('crank', crank()); const b = c.add('small', 'small', { x: -9.75, z: -2.35, ry: .35, pose: 'fold', layer: 3 }); b.rest = 'fold'; b.fixed = true; b.mood = b.face = 'angry';
+  const m = c.add('margaret', 'margaret', { x: -8.9, z: -2.5, ry: .5, pose: 'hold', layer: 3 }); m.rest = 'hold'; m.fixed = true; m.hold('crank', S.prop.crank()); const b = c.add('small', 'small', { x: -9.75, z: -2.35, ry: .35, pose: 'fold', layer: 3 }); b.rest = 'fold'; b.fixed = true; b.mood = b.face = 'angry';
 };
-const crank = () => { const k = new S.Kit(2); k.cyl(0, -.55, .06, .028, .028, 1.5, '#4a4f55'); k.cyl(0, .95, .22, .028, .028, .34, '#4a4f55', { rx: PI / 2, mid: true }); k.cyl(0, .95, .42, .04, .04, .3, '#8a5a36', { mid: true }); k.box(0, -.66, .06, .09, .14, .09, '#c9a35a', { c: .01 }); return k.mesh(); };
 
 S.scene('under', {
   world: () => ({ lookA: 1, lookB: 1, still: true, flip: true, sun: [-.2, 1, .35], shadow: 13 }), lookA: () => L.up(DEEP), lookB: () => L.up(DEEP), build: w => S.sets.under(w), music: 'under', amb: { water: 1.3 }, expo: .98, vig: .62, hi: '#e8fff6', lo: '#c8f0e8',

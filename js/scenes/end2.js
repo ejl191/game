@@ -29,7 +29,7 @@ S.scene('end2', {
     { id: 'dilly', name: 'Dilly, and Dilly', who: 'dilly', dy: 1.25, r: .5, stand: [-3.4, -1.4, -.8], talk: 'D(glad): She says it *works*!\nT: What does?\nD: My *hair*!' },
     { id: 'wren', name: 'Wren, and Wren', who: 'wren', dy: .85, r: .45, stand: [-2.6, -1.4, .8], talk: 'W: She’s never seen a dog *either*. So we’ve swapped. She’s got a dog, and I’ve got a house.\nT: I thought you were sick of houses.\nW: This one’s got *five doors*.' },
     { id: 'penny', name: 'Mr Penny', who: 'penny', dy: 1.05, r: .5, stand: [6.7, -2.2, 1.2], talk: 'P: I thought I’d better come up and see who they all are.\nP(wow): They’re a good deal *louder* than their tags.' },
-    { id: 'bilge', name: 'Bilge', at: [4.1, 1.0, -1.5], r: .38, stand: [3.4, -1.9, 1.2], look: 'He’s looking at the place in the water where his own reflection isn’t. He doesn’t seem to mind.', use: S.pet2, talk: c => S.bilge2(c, [{ id: 'be1', q: 'Isn’t there a cat up there for you?', run: 'B: There was. We’ve had this conversation.\n~.8\nB: She was a very good cat. Go and answer your captain.' }]) }
+    { id: 'bilge', name: 'Bilge', at: [4.1, 1.0, -1.5], r: .38, stand: [3.4, -1.9, 1.2], look: 'He’s looking at the place in the water where his own reflection isn’t. He doesn’t seem to mind.', use: S.pet2, talk: c => S.bilge2(c, [{ id: 'be1', q: 'Isn’t there a cat up there for you?', run: 'B: There was. We’ve had this conversation.\n~.8\nB: He was a very good cat. Go and answer your captain.' }]) }
   ]
 });
 async function joke(c) {

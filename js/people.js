@@ -123,6 +123,13 @@ const HAIR = {
     for (const s of [-1, 1]) k.ring(s * .043, HY + .012, .128, .029, .0042, '#c9a35a', { ry: s * .16, seg: 18 }); k.lock([[-.014, HY + .016, .138], [.014, HY + .016, .138]], .0035, .0035, '#c9a35a'); for (const s of [-1, 1]) k.lock([[s * .072, HY + .015, .118], [s * .112, HY + .012, .02]], .003, .003, '#c9a35a');
     for (let i = 0; i < 6; i++) { const x = (i - 2.5) * .012; k.lock([[x, HY - .046, .127 - x * x * 4], [x * 1.7, HY - .058, .128 - x * x * 5]], .008, .004, c, { v: .1 }); }
   },
+  crake(k, c) {
+    cap(k, c, { w: 1.03 }); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) k.lock([[s * .1, HY + .07, .06 - i * .035], [s * .128, HY + .015, .055 - i * .04], [s * (.12 + k.r() * .02), HY - .04 - k.r() * .02, .045 - i * .036]], .022, .009, c, { bulge: .35 });
+    /* a long white plait, over one shoulder */
+    k.lock([[.06, HY + .0, -.13], [.13, HY - .06, -.1], [.15, HY - .12, .0]], .034, .024, c); for (let i = 0; i < 8; i++) k.ball(.15 - i * .006 + (i % 2) * .016, HY - .13 - i * .042, .03 + i * .014 + (i % 2) * .008, .036 - i * .0022, c, { s: [1, .8, .85], rz: (i % 2 - .5) * .8, seg: 8, hs: 6, v: .1 }); k.ring(.112, HY - .46, .146, .017, .008, '#d9a83e', { rx: Math.PI / 2, seg: 10 }); k.ball(.112, HY - .495, .15, .022, c, { s: [.9, 1.5, .9], seg: 7, hs: 5 });
+    /* a knitted hat with a bobble */
+    const n = '#2f6a74', m = '#e0b04a'; k.loft([[HY + .07, .137, .15, 0, -.014], [HY + .11, .14, .153, 0, -.016], [HY + .165, .118, .128, 0, -.022], [HY + .205, .07, .076, 0, -.026], [HY + .225, .02, .022, 0, -.028]], n, { capB: .004, seg: 22 }); for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; k.ball(Math.sin(a) * .137, HY + .09, Math.cos(a) * .15 - .014, .02, m, { s: [1, 1.5, .7], seg: 6, hs: 4, v: .08 }); } k.ball(0, HY + .25, -.028, .044, m, { seg: 10, hs: 8, j: .006, v: .14 });
+  },
   helmet(k) {
     const cu = '#9a6a4c', br = '#c9954c'; k.ball(0, HY + .015, 0, .195, cu, { seg: 26, hs: 18, v: 0, g: .6 }); k.loft([[HY - .1, .165, .165], [HY - .14, .2, .2], [HY - .19, .235, .21], [HY - .24, .29, .2]], cu, { seg: 24, v: 0 });
     k.ring(0, HY - .135, 0, .2, .017, br, { rx: Math.PI / 2, seg: 28 }); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; k.ball(Math.sin(a) * .205, HY - .12, Math.cos(a) * .205, .014, br, { seg: 6, hs: 4 }); }
@@ -184,6 +191,7 @@ const DEF = {
   margaret: { skin: '#8c6150', hairC: '#2e2228', hair: 'loose', coat: '#3f5f88', coat2: '#314c70', trousers: '#4a4a58', boots: '#3a2a28', button: '#e0b45a', buttons: 4, double: true, collar: '#d9cdb4', hem: .5, flare: .05, girth: 1.02, scale: 1.04, face: { wide: 1.02, jaw: .3, nose: 1.1 }, blush: .4 },
   small: { skin: '#8c6150', hairC: '#2e2228', hair: 'wren', coat: '#e0b45a', coat2: '#c8963f', trousers: '#4a4a58', boots: '#7a3a34', noFront: true, hem: .6, flare: .07, girth: 1.06, scale: .58, headK: 1.32, face: { wide: 1.08, jaw: .2, nose: .8 }, blush: .6 },
   penny: { skin: '#d8b39c', hairC: '#e6e0d4', hair: 'penny', coat: '#3f6f6a', coat2: '#e9dfc8', sleeve: '#e9dfc8', cuff: '#3a3a44', trousers: '#4a4650', boots: '#2a2422', trim: '#2c4f4c', button: '#d9b25a', collar: '#e9dfc8', hem: .74, flare: .03, girth: .9, scale: .88, headK: 1.06, face: { wide: .97, jaw: .36, nose: 1.3, age: 1, cheek: .6 }, blush: .35, browW: 1.5 },
+  crake: { skin: '#c79678', hairC: '#efece4', hair: 'crake', coat: '#e2d6bc', coat2: '#c4b596', sleeve: '#3f6f7a', cuff: '#e9dcc4', trousers: '#3b4256', boots: '#2f3a34', belt: '#5a3c28', scarf: '#d9a83e', trim: '#8a7a5a', button: '#5a3424', hem: .3, flare: .1, girth: 1.08, belly: .02, scale: 1.05, freckles: true, face: { wide: 1.02, jaw: .3, nose: 1.4, age: 1, cheek: .3 }, blush: .6, browW: 1.5, brow: '#d8d4cc' },
   shear: { skin: '#26383c', hairC: '#333', hair: 'helmet', noHead: true, coat: '#33474a', coat2: '#26383c', glove: '#5b4334', trousers: '#26302f', boots: '#2a2422', belt: '#4a3526', trim: '#1c2a2c', button: '#a8763e', hem: .24, flare: .13, girth: 1.18, scale: 1.24 }
 };
 

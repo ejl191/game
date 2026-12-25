@@ -38,7 +38,7 @@ h1{font:600 clamp(64px,24vmin,128px)/.85 "Grenze Gotisch",Georgia,serif;margin:0
 #line{margin:0 auto;max-width:36em;font-size:calc(19px*var(--ts));line-height:1.3;text-wrap:balance;text-shadow:0 1px 2px #000}
 #line em{font-style:normal;font-weight:700;color:#fff}
 #more{position:absolute;right:calc(var(--gx) + 4px);bottom:calc(18px + var(--pb));width:10px;height:10px;border:solid var(--cream);border-width:0 2px 2px 0;transform:rotate(45deg);animation:bob .7s ease-in-out infinite alternate}@keyframes bob{to{translate:0 4px}}
-#caption{position:absolute;left:12%;right:12%;bottom:calc(30px + var(--pb));text-align:center;font:italic 500 calc(22px*var(--ts))/1.35 "Alegreya",Georgia,serif;text-shadow:0 1px 4px #000,0 0 18px #000;opacity:0;transition:opacity .5s;text-wrap:balance}#caption.on{opacity:1}
+#caption{position:absolute;left:12%;right:12%;bottom:calc(30px + var(--pb));text-align:center;font:italic 500 calc(22px*var(--ts))/1.35 "Alegreya",Georgia,serif;text-shadow:0 1px 4px #000,0 0 18px #000;opacity:0;transition:opacity .5s;text-wrap:balance}#caption.on{opacity:1}#caption em{font-style:normal}#choices em,#puzzle em{font-style:italic}
 #choices{position:absolute;left:0;right:0;bottom:0;padding:34px calc(var(--gx) + 4%) calc(12px + var(--pb));display:flex;flex-direction:column;align-items:center;gap:6px;background:linear-gradient(#0b141800,#0b1418cc 30%,#0b1418f0)}
 #choices.two{display:grid;grid-template-columns:1fr 1fr}
 #ui #choices button{min-height:44px;width:min(100%,560px);justify-self:stretch;text-align:left;padding:6px 16px;border:0;border-radius:6px;background:#1d3b40e0;font-size:calc(17px*var(--ts));line-height:1.2}
@@ -60,7 +60,7 @@ h1{font:600 clamp(64px,24vmin,128px)/.85 "Grenze Gotisch",Georgia,serif;margin:0
 #tbox{position:absolute;left:calc(var(--gx) + 3%);top:50%;transform:translateY(-54%)}#title h1,#endcard h1{color:var(--cream);text-shadow:0 2px 0 #7a3a2a,0 6px 30px #0b141899}
 #tsub{font:italic 500 23px/1.2 "Alegreya",Georgia,serif;margin:12px 0 20px 6px;text-shadow:0 1px 6px #000}
 #tbtns{display:flex;gap:10px;align-items:center;min-height:52px;margin-left:4px}#tload{text-shadow:0 1px 5px #000}#tload::after{content:"";display:inline-block;width:1.4em;text-align:left;animation:dots 1.4s steps(1) infinite}@keyframes dots{25%{content:"."}50%{content:".."}75%{content:"..."}}
-#ui #tbtns button,#ui #endcard button,#ui #mbox .act{min-height:50px;padding:0 24px;border:0;border-radius:8px;background:var(--rust);font-weight:700;font-size:18px}#ui #tbtns button,#ui #endcard #eNext:not([hidden])+button{background:#1d4a4e}#ui #tbtns button.go{background:var(--rust)}
+#ui #tbtns button,#ui #endcard button,#ui #mbox .act{min-height:50px;padding:0 24px;border:0;border-radius:8px;background:var(--rust);font-weight:700;font-size:18px}#ui #tbtns button,#ui #endcard #eNext:not([hidden])+button{background:#1d4a4e}#ui #tbtns button.go{background:var(--rust)}#tbtns.list{display:grid;grid-template-columns:repeat(2,auto);gap:8px;justify-content:start}#ui #tbtns.list button{min-height:46px;padding:0 20px;text-align:left}#ui #tbtns.list #tBack{justify-self:start;background:#0d2529d9}
 #tturn{position:absolute;right:var(--gx);bottom:calc(16px + var(--pb));margin:0;opacity:.9;text-shadow:0 1px 5px #000;display:none}#game.turned #tturn{display:block}
 #tshare{position:absolute;top:calc(12px + var(--pt));right:var(--gx);--claude-color:var(--cream);--claude-background:#12262bcc;--claude-height:44px}
 #menu{position:absolute;inset:0;background:#0b1418b8;pointer-events:auto;display:grid;place-items:center}
