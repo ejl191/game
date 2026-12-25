@@ -1,0 +1,36 @@
+{
+  "name": "saltglass",
+  "productName": "Saltglass",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Saltglass, a 3D adventure in four chapters",
+  "author": "Saltglass",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win nsis --x64 --publish never",
+    "test": "node test.js"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.66.1"
+  },
+  "build": {
+    "appId": "game.saltglass",
+    "electronLanguages": ["en-GB", "en-US"],
+    "directories": { "output": "dist" },
+    "files": [
+      "main.js",
+      { "from": "..", "to": "game", "filter": ["index.html", "css/**", "fonts/**", "js/**"] }
+    ],
+    "win": { "icon": "icon.ico" },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "Saltglass-Setup.exe"
+    }
+  }
+}

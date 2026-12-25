@@ -1,0 +1,53 @@
+# Builds the Windows installer, installs it on a real Windows machine, plays the start of the game in it,
+# and only then offers it for download at the bottom of the run's page (Actions > Windows app > latest run).
+name: Windows app
+on:
+  push:
+    paths: ['desktop/**', 'index.html', 'css/**', 'fonts/**', 'js/**', '.github/workflows/windows-app.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-app-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Build the installer
+        run: npm run build
+      - name: Install it, as a player would
+        run: |
+          Start-Process -Wait -FilePath dist\Saltglass-Setup.exe -ArgumentList '/S'
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter Saltglass.exe | Select-Object -First 1
+          if (-not $exe) { throw 'Saltglass.exe was not installed' }
+          if (-not (Test-Path "$([Environment]::GetFolderPath('Desktop'))\Saltglass.lnk")) { throw 'no desktop icon' }
+          "Installed at $($exe.FullName), installer $([math]::Round((Get-Item dist\Saltglass-Setup.exe).Length / 1MB)) MB"
+          "EXE=$($exe.FullName)" >> $env:GITHUB_ENV
+      - name: Play the start of the game in the installed app
+        run: node test.js "$env:EXE"
+      - name: Pictures from the test
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-pictures
+          path: desktop/shots/
+          retention-days: 14
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Saltglass-Windows
+          path: desktop/dist/Saltglass-Setup.exe
+          retention-days: 90
+          if-no-files-found: error
