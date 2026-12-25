@@ -1,5 +1,6 @@
 # Builds the Windows installer, installs it on a real Windows machine, plays the start of the game in it,
 # and only then offers it for download at the bottom of the run's page (Actions > Windows app > latest run).
+# When desktop/package.json has a version that has never been released, the tested installer also goes on the Releases page.
 name: Windows app
 on:
   push:
@@ -51,3 +52,23 @@ jobs:
           path: desktop/dist/Saltglass-Setup.exe
           retention-days: 90
           if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with:
+          name: Saltglass-Windows
+          path: out
+      - name: Release it, if this version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="v$(node -p "require('./desktop/package.json').version")"
+          if gh release view "$v" > /dev/null 2>&1; then echo "$v is already released, so nothing to do"; exit 0; fi
+          sha256sum out/Saltglass-Setup.exe
+          gh release create "$v" out/Saltglass-Setup.exe --target "$GITHUB_SHA" --title "Saltglass ${v#v} for Windows" --notes-file desktop/release-notes.md

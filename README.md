@@ -21,7 +21,7 @@ Click wherever you would tap. Space or Enter moves a conversation on, Esc opens 
 
 ### On Windows, as an app
 
-GitHub builds `Saltglass-Setup.exe` every time the game changes. To get it, sign in to GitHub, open **Actions**, choose **Windows app** and then the latest run with a green tick, and download **Saltglass-Windows** at the bottom of the page. Unzip it and run the file inside. It installs for you alone, needs no administrator, and puts an icon on the desktop. Windows may say it does not know the publisher, because the app is not signed: choose **More info**, then **Run anyway**.
+Download `Saltglass-Setup.exe` from the [Releases page](https://github.com/ejl191/game/releases/latest) and run it. It installs for you alone, needs no administrator, and puts an icon on the desktop. Windows may say it does not know the publisher, because the app is not signed: choose **More info**, then **Run anyway**.
 
 In the app, F11 or Alt+Enter switches full screen. It works with no internet connection. Its saves stay on that computer, apart from the web page's.
 
@@ -54,7 +54,7 @@ There are two worlds in every place. Each frame draws one directly and the other
 
 `--from <step>` starts from a state saved by an earlier run with `--shots`, and `--only <step>` stops after that step, so parts can be run side by side. The steps are in `tools/route.js` to `tools/route4.js`. `tools/monkey.js` taps at random from a saved state, looking for errors and dead ends.
 
-`.github/workflows/windows-app.yml` builds the Windows installer, installs it, and runs `desktop/test.js` on the installed app: it opens the game, plays a little with a mouse, shuts it and checks that the save is still there. If any of that fails, there is no download. To try the app from these files, run `npm install` and then `npm start` in `desktop`.
+`.github/workflows/windows-app.yml` builds the Windows installer, installs it, and runs `desktop/test.js` on the installed app: it opens the game, plays a little with a mouse, shuts it and checks that the save is still there. If any of that fails, there is no download. To put a new version on the Releases page, raise the version in `desktop/package.json` and push. To try the app from these files, run `npm install` and then `npm start` in `desktop`.
 
 ## Licences
 
