@@ -40,9 +40,9 @@ const begin = async state => { S.A.start(); S.A.play('open'); $('title').hidden 
 $('tNew').onclick = () => begin(S.fresh()); $('tCont').onclick = () => begin(S.readSave() || S.fresh()); $('eBack').onclick = () => { S.ended = false; S.toTitle(); };
 
 /* ---------- loop, with quality that adapts to the phone ---------- */
-let last = 0, acc = 0, n = 0; const loop = now => {
-  requestAnimationFrame(loop); let dt = (now - last) / 1000; last = now; if (dt > .5) dt = .05; if (S.paused || document.hidden) return;
-  if (S.settings.quality === 'auto' && S.lowres === undefined && S.ready && dt > 0) { acc += dt; if (++n >= 90) { const a = acc / n; acc = n = 0; if (a > .036 && R.q > 0) { R.q--; S.fit(); } } }
+let last = 0, acc = 0, n = 0, slow = 0; const loop = now => {
+  requestAnimationFrame(loop); let dt = (now - last) / 1000; const raw = dt; last = now; if (dt > .5) dt = .05; if (S.paused || document.hidden) return;
+  if (S.settings.quality === 'auto' && S.lowres === undefined && S.ready && raw > 0 && raw < 1.5) { acc += raw; if (++n >= 60 || (acc > 2.5 && n > 3)) { slow = acc / n > .036 ? slow + 1 : 0; acc = n = 0; if (slow > 1 && R.q > 0) { R.q--; slow = 0; S.fit(); } } }
   let t = Math.min(dt, .066) * S.speed; while (t > 1e-5) { const s = Math.min(t, .05); S.tick(s); t -= s; } if (!S.noDraw) S.frame();
 };
 (async () => {
