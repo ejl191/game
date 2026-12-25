@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Saltglass</title>
+<meta name="claude:search" content="Saltglass is an original 3D point-and-click adventure game, chapter one of a longer story. You play a ferry mechanic in a half-drowned city whose reflection has started to lag. Tap to walk, talk, collect and combine objects, and solve puzzles that use the difference between the world and its reflection. Painterly storybook look with rain, lamplight and golden water. Made for phones held sideways; in the spirit of classic story adventures such as The Longest Journey.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1014">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="game">
+  <canvas id="view" aria-label="Game view"></canvas>
+  <div id="ui">
+    <div id="caption" aria-live="polite"></div>
+    <div id="marks"></div>
+    <div id="verbs" hidden><b id="vname"></b><div id="vbtns"></div></div>
+    <div id="toast" aria-live="polite"></div>
+    <div id="using" hidden><span id="utext"></span><button id="ucancel" type="button">Put away</button></div>
+    <div id="hud" hidden>
+      <button id="bMenu" type="button" aria-label="Menu"></button>
+      <button id="bEye" type="button" aria-label="Show what you can touch"></button>
+      <button id="bLens" type="button" aria-label="Look through the saltglass" hidden></button>
+      <button id="bBag" type="button" aria-label="Satchel"></button>
+    </div>
+    <div id="bag" hidden><div id="items"></div><p id="idesc"></p></div>
+    <div id="puzzle" hidden></div>
+    <div id="talk" hidden><b id="who"></b><p id="line"></p><i id="more"></i></div>
+    <div id="choices" hidden></div>
+    <div id="title">
+      <div id="tbox"><h1>Saltglass</h1><p id="tsub">Chapter one: The lag</p>
+        <div id="tbtns"><button id="tCont" type="button" hidden>Continue</button><button id="tNew" type="button" hidden>New game</button><span id="tload">Filling the canals</span></div></div>
+      <p id="tturn">Turn your phone sideways</p>
+    </div>
+    <div id="menu" hidden><div id="mbox"></div></div>
+    <div id="endcard" hidden><h1>Saltglass</h1><p>End of chapter one</p><button id="eBack" type="button">Back to the title</button></div>
+  </div>
+</div>
+<script src="js/lib/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/render.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/people.js"></script>
+<script src="js/sets.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/items.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+<script src="js/scenes/ferry.js"></script>
+<script src="js/scenes/quay.js"></script>
+<script src="js/scenes/chapel.js"></script>
+<script src="js/scenes/exchange.js"></script>
+<script src="js/scenes/still.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

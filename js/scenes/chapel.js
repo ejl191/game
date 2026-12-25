@@ -1,0 +1,65 @@
+'use strict';
+/* Scene three: Perpetua Lund's glassworks. The pool shows how things ought to be. */
+{
+const S = window.SG, L = S.looks, TRUE = [1, -1, 0];
+const pos = () => S.val('damp') || [-1, 0, 1];
+const lit = c => { const H = c.H; H.fireA.forEach(q => { q.visible = true; }); H.embers.visible = true; H.fireOn = 1; };
+const setup = c => {
+  const H = c.H, w = c.w; c.lag = 1.15; w.water.userData.water.uSoft.value = .3; const l = c.add('lund', 'lund', { x: 2.75, z: -1.75, ry: .1, pose: 'fold' }); l.rest = l.pose = 'fold'; pos().forEach((p, i) => { H.dampers[i].set(p); H.dampers[i].m.rotation.z = -p; }); if (S.is('flame')) lit(c);
+  const tie = (p, k = .7, r = .011) => w.add(S.tie([p, [p[0] + .1, p[1] * .6 + .4, p[2] * .4], [p[0] - .1, .5, .9], [p[0], -.6, 1.9]], { k, r }), 3); for (let i = 0; i < 8; i++) tie([3.3 + i * .36, 2 + (i % 3) * .7, -5], .5); for (const d of H.dampers) tie([d.x, d.y, -4.4], .6); tie([-5, 2, -2.6], 1.2, .016); for (const x of [-.12, 0, .1]) tie([2.75 + x, 1.5, -1.8], .9); tie([0, 6, -5.2], .9, .016);
+};
+const ready = () => S.is('gavesalt') && S.is('flame');
+S.scene('chapel', {
+  world: () => ({ lookA: 1, lookB: 1, sky: false, sun: [-.3, .8, .6], shadow: 10 }), lookA: () => L.hall(), lookB: () => L.hallGold(), build: w => S.sets.chapel(w), music: 'chapel', amb: () => ({ water: .5, fire: S.is('flame') ? 1 : 0, rain: .25 }), expo: 1.26, vig: .6,
+  walk: [[-6.8, -1.6, 7.2, .75], [-3.2, -4.0, 1.5, -1.6]], block: [[2.75, -1.75, .5], [-6.6, -.3, .4], [7.1, -1.2, .35], [6.2, .5, .35], [-2.0, -4.2, .5]],
+  spots: { start: [6.4, -.9, -1.4], resume: [1.2, -.5, .5] },
+  shots: { main: { p: [0, 2.6, 8.9], t: [0, 1.55, -2], f: 38, track: [-1.6, 1.6, .28] }, damp: { p: [-1.25, 1.9, 8.4], t: [-1.25, .02, -4.4], f: 35 }, fire: { p: [-2.7, 1.9, 3.2], t: [-4.5, 1.35, -2.6], f: 38 }, forge: { p: [-2.0, 1.9, 2.4], t: [-3.4, 1.35, -1.6], f: 38 }, window: { p: [0, 2.2, 7], t: [0, 5, -5], f: 46 } },
+  setup,
+  async enter(c) { if (S.is('inchapel')) return; S.set('inchapel'); S.shot('window'); S.shot('main', .5); await S.wait(2.6); S.meet('lund'); await S.play('L: We’re closed.\nT: The door was open.\nL: The door is sad. We’re closed.'); },
+  onLens(c) { if (S.is('lenschapel')) return; S.set('lenschapel'); S.run(() => S.play('T: Every bottle on every shelf, tied down like tents.\nL: Don’t tell me how many I’ve got. I’d only start counting.')); },
+  hotspots: [
+    { id: 'lund', name: 'Perpetua Lund', who: 'lund', r: .6, stand: [1.55, -1.1], look: 'Perpetua Lund. Best glass in the city. She looks at you as if checking for bubbles.', talk: lund, items: { salt: giveSalt, bucketlit: c => pour(c), bucket: 'It’s empty. Even I can see that’s not an improvement.', any: 'She’d hand it straight back.' } },
+    { id: 'furnace', name: 'Furnace', at: [-4.6, 1.4, -2.4], r: .75, stand: [-3.7, -1.35, -2.5], look: () => S.is('flame') ? 'Roaring. You can feel it in your teeth.' : S.is('draw') ? 'Stone cold, but it’s breathing. All it wants is a flame.' : 'A beehive furnace, stone cold. In the pool it’s blazing away as if nothing’s the matter.', use: () => S.is('flame') ? 'I’m fond of my hands.' : 'I could put a match to it, but she’s tried matches. The floor’s covered in them.', items: { bucketlit: c => pour(c), salt: giveSalt, bucket: 'It’s empty.' } },
+    { id: 'damp', name: 'Dampers', at: [-1.05, 3.0, -4.45], r: .5, wide: 3.2, stand: [1.3, -2.6, -2.6], look: 'Three brass dampers on the flue, each with a pointer. They let the furnace breathe, or they don’t.', use: dampers },
+    { id: 'pool', name: 'Quenching pool', at: [-.6, .02, 2.3], r: .32, wide: 5, stand: [-.6, .7, 0], look: async c => { S.shot('damp'); c.moved = true; await S.wait(1.2); return S.is('flame') ? 'They match now, up here and down there. It’s a restful thing to look at.' : 'In the pool, the furnace is lit. And the pointers on those dampers… they’re not the same as ours.'; }, items: { any: 'It’s for quenching glass. And, I suspect, for being looked at.' } },
+    { id: 'shelves', name: 'Shelves of glass', at: [4.7, 3.0, -5.1], r: .8, wide: 1.6, stand: [5.6, -1.5, -2.8], look: ['Bottles, bells, and something I think is a very small swan.', 'Each one has a date scratched on the base. They stop eleven years ago, and then start again, more slowly.'] },
+    { id: 'chair', name: 'The great window', at: [0, 5.2, -5.4], r: 1.3, stand: [0, -3.4, Math.PI], look: () => S.is('f_hat') ? 'You can see Mr Teague’s first lamp through it. That’ll be why she never moved the chair.' : 'A drowned city under a big gold sun, in coloured glass. It was here before the flood. Somebody was either gifted or tactless.' },
+    { id: 'out', name: 'Out to Tallow Steps', exit: async () => { S.A.play('creak'); await S.goto('quay', { spot: 'chapel' }); }, at: [7.75, 1.7, -1.3], r: .95, wide: .8, stand: [6.7, -1.1, 1.6] }
+  ]
+});
+
+async function dampers(c) {
+  if (S.is('draw')) return 'They’re right. Leave them right.'; c.camLock = true; S.shot('damp'); c.moved = true; c.hero.turn(-2.9); if (!S.is('sawdamp')) { S.set('sawdamp'); await S.wait(.8); await S.play('T: Three pointers. And three more in the pool, all pointing somewhere else.'); }
+  const p = [...pos()], N = ['Left', 'Middle', 'Right']; const go = i => async () => { p[i] = p[i] === 1 ? -1 : p[i] + 1; S.set('damp', [...p]); c.hero.pose = 'reachUp'; S.A.play('turn'); c.H.dampers[i].set(p[i]); await S.wait(.45); c.hero.pose = 'idle'; return p.every((v, j) => v === TRUE[j]); };
+  if (await S.puzzle([...N.map((n, i) => ({ q: n + ' damper', go: go(i) })), { q: 'Step back', bye: true }])) { S.set('draw'); await S.wait(.4); S.A.play('whoomp'); await S.wait(1.4); S.A.play('solve'); c.camLock = false; S.meet('lund', { still: true }); await S.play('L(wow): That’s it *drawing*. I can feel it pull. What did you do?\nT: I copied it.\nL: From whom?\nT: You’d not believe me. From the pool.\nL(sad): …A month, I’ve been glaring at that pool.'); if (S.is('gotlit')) return; if (ready()) await forge(c); }
+}
+async function giveSalt(c) { if (!S.is('recipe')) return 'I’m not sure she’d know what it’s for. I’m not sure *I* know what it’s for.'; S.meet('lund'); S.take('salt'); S.set('gavesalt'); await S.play('L(wow): Where did you get this?\nT: Off a lamp. Something was cut there on Tuesday, and I’m the only one who minds.\nL: It’s fresh. It’s still *cold*.\nL: That’s your salt, then.'); if (ready()) await forge(c); else await S.play(S.is('draw') ? 'L: Now find me a flame.' : 'L: Now a flame, and a furnace that breathes.'); }
+async function pour(c) {
+  if (!S.is('draw')) { S.meet('lund'); return S.play('L(wow): Is that…? No. Don’t *spill* it. There’s no use pouring good light down a dead flue. Get the furnace to draw first.'); }
+  await S.walk('tove', -3.7, -1.35); c.hero.turn(-2.4); S.shot('fire'); c.moved = true; c.hero.hold('bucket', S.prop.bucket(true)); c.hero.pose = 'holdBoth'; await S.play('T: Here goes a bucket of water, onto a fire I’d like to start.'); S.take('bucketlit'); S.give('bucket', true); S.A.play('pour'); c.hero.pose = 'reach'; await S.wait(1.1); c.hero.drop1('bucket'); S.A.play('whoomp'); lit(c); c.H.fireOn = 0; S.set('flame'); S.A.ambience({ water: .5, fire: 1, rain: .25 }); await S.tween(1.3, k => { c.H.fireOn = k * 1.25; }); c.H.fireOn = 1; c.hero.pose = 'idle'; await S.wait(.5);
+  S.meet('lund', { still: true }); await S.play('L(wow): In a *pail*. She used to fetch it in a pail.\nL: Forty years I’ve wondered how she did it.\nT(glad): You have to look at it the right way up.'); if (ready()) await forge(c); else await S.play('L: Then all I want is the salt.');
+}
+async function forge(c) {
+  c.conv = null; c.camLock = true; await S.fade(1, .5); const l = c.ppl.lund; l.place(-3.0, -1.55, -2.1); l.pose = 'work'; c.hero.place(-3.9, -.95, -2.7); c.hero.pose = 'work'; S.shot('forge'); await S.fade(0, .7);
+  await S.play('> She worked without speaking. I worked the bellows and did as I was told, which I’m told is rare.\n> Sand, and salt, and a flame that had never once been dry.'); S.A.play('chime'); const g = S.glow(-3.45, 1.55, -1.1, .9, '#ffd9a0', 1.4); c.w.add(g, 1); await S.tween(1.6, k => { g.scale.setScalar(.9 + k * .8); g.material.opacity = 1 - k * .5; }); l.pose = 'hold'; l.turn(.5); c.hero.pose = 'idle'; c.hero.faceTo(-3.0, -1.55, .4); l.look = c.hero; c.hero.look = l;
+  await S.play('L: There.\nT: It’s the size of a coin. And it’s *cold*.\nL: It ought to be. Look through it at something. No. Not at *me*, please.\n~.6\nL: It shows you what holds to what. Threads. A thing with a great many is safe. A thing with one, stand well back from.\nT(worry): And a person with none?\nL(sad): Then you’d be the last to see them.\nL: That man of yours by the lamp. Look at him. Look at all of it.'); c.w.root.remove(g); S.set('lens'); S.A.play('solve'); S.toast('The saltglass', null, 3); l.look = null; document.getElementById('bLens').classList.add('new'); c.camLock = false; c.moved = true;
+  await S.fade(1, .4); l.place(2.75, -1.75, .1); l.pose = 'fold'; c.hero.place(1.2, -.5, .6); S.shot('main'); await S.fade(0, .5); S.wait(1).then(() => S.toast('Tap the saltglass at the left to look through it. It works anywhere.', null, 6));
+}
+async function lund(c) {
+  S.meet('lund');
+  if (!S.is('recipe')) {
+    if (!S.is('bilge')) { await S.play('T: I’m looking for whoever lights the lamps out there.\nL: Then you’re looking for a match. Good evening.'); return S.topics([{ id: 'l0', q: 'Is something wrong with your furnace?', run: 'L: It has not drawn for a month. The dampers are set as they have always been set. And *that* sits there laughing at me.\nT: What does?\nL: The pool.' }], 'Good evening.'); }
+    await S.play('T: Mrs Lund, I need a saltglass.\n~.9\nL(angry): Who taught you that word?'); const i = await S.choose([{ q: 'A cat.' }, { q: 'I must have heard it somewhere.' }, { q: 'Captain Dunnock.' }]);
+    await S.play(['T: A cat.\nL: …Was it a rude cat?\nT: Very.\nL: Hm. Then it was probably telling the truth.', 'T: I must have heard it somewhere.\nL: You did not. There’s nowhere left to hear it.', 'T: Captain Dunnock.\nL: Hesper Dunnock won’t look in a soup bowl. Try again.\nT: …A cat.\nL: *Hm.*'][i]);
+    await S.play('L(sad): I have not poured saltglass since the winter my wife died. You look through it and you see what holds to what. I looked through it at *her*. And I saw every thread go, one at a time.\nL: So. We are closed.\nT(sad): There’s a man outside that nobody can see but me. I think his have gone too.\nL: …What man?\nT: That’s the trouble.\n~1.4\nL: Three things. No, sand I have. *Three* things.\nL: Salt from a cut. Not sea salt. A flame that has never been above the water. And a furnace that draws, which that one won’t.'); S.set('recipe');
+  } else await S.play(S.is('lens') ? 'L: Well? Does it show you anything you like?' : 'L: Salt, flame, furnace. I’m not getting younger, and nor is the sand.');
+  await S.topics([
+    { id: 'l1', q: 'Where do I find salt from a cut?', when: () => !S.is('gavesalt'), run: 'L: Where something’s been taken that nobody remembers taking. It looks like a tidemark in the wrong place.\nL: You’ll want an edge to lift it. It’s stubborn.' },
+    { id: 'l2', q: 'A flame that’s never been above water?', when: () => !S.is('flame'), run: 'L: My teacher used to fetch hers. She’d go out at dusk and come back with it, and she would never tell me how. She said, “Perpetua, you’re only ever looking at it the right way up.”\nL: I was nineteen. I thought she was being profound.' },
+    { id: 'l3', q: 'What’s wrong with the furnace?', when: () => !S.is('draw'), run: 'L: It won’t draw. Three dampers on that flue, and they’re set as they have always been set.\nL(angry): And *that* sits there laughing at me.\nT: What does?\nL: The pool. In the pool it’s burning beautifully.' },
+    { id: 'l4', q: 'Tell me about your wife.', when: () => S.is('recipe') && !S.is('remember'), run: 'L(sad): Agnes. She laughed at her own jokes, before she’d told them. She was ill the whole of one winter.\nL: That’s all. It’s a very short story. I would have liked a longer one.' },
+    { id: 'l5', q: 'Was Agnes afraid of the dark?', when: () => S.is('remember') && !S.is('f_hat'), run: async () => { await S.play('L(wow): …How could you know that?\nT: There’s a lamp right outside your window.\nL(sad): She was ill all winter, and she couldn’t bear the dark. And that lamp was lit first. Every night, before any of the others. I never asked for it. Nobody ever sent a bill.\nT: Who lit it?\nL: I… A man with a pole. He’d light it, and then he would take off his hat. To the *window*. Every night, for a whole winter, he took off his hat to her.\n~1.2\nL(sad): How did I *forget* that?'); S.set('f_hat'); S.A.play('chime'); S.toast('Remember this: he took his hat off to Agnes’s window'); } },
+    { id: 'l6', q: 'His name’s Corin Teague.', when: () => S.is('corin'), run: 'L: Corin Teague.\nL(glad): I’ve sent him out a bowl. Blue. It’s the best thing I’ve made in eleven years. He tried to *pay* for it.' }
+  ], 'I’ll see what I can find.');
+}
+}

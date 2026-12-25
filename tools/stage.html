@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>stage</title><link rel="stylesheet" href="../css/style.css"><style>body{margin:0;background:#000}canvas{width:100vw;height:100vh;display:block}</style></head><body><canvas id="c"></canvas>
+<script src="../js/lib/three.min.js"></script><script src="../js/core.js"></script><script src="../js/render.js"></script><script src="../js/kit.js"></script><script src="../js/people.js"></script><script src="../js/sets.js"></script>
+<script>
+const S=SG,T=THREE; S.R.init(document.getElementById('c')); S.R.q=2; S.R.resize(innerWidth,innerHeight); S.R.fx.fade.value=0;
+const A=S.look({}),B=S.look({zen:'#3f8f9c',mid:'#a8d0b8',hor:'#ffe1a0',glow:'#fff2c8',cloudA:'#c9b8a8',cloudB:'#fff0d8',fogA:'#f0d8a8',fogB:'#cfe0c8',hemiS:'#cfe8dc',hemiG:'#a08868',sunC:'#ffe0a8',sunI:2.6,hemiI:1.9});
+
+const q=location.hash.slice(1).split(',');
+const ind={hemiS:'#7a86a8',hemiG:'#40343c',hemiI:.75,sunI:.25,sunC:'#a8b8e0',fogA:'#2a2a3a',fogB:'#2a2a3a',fogD:.012,rim:'#8fb0d0'},LA=/chapel|exch/.test(q[0])?S.look(ind):A,LB=/chapel|exch/.test(q[0])?S.look({...ind,hemiS:'#ffe6b8',hemiG:'#a07850',hemiI:1.5,sunC:'#ffdca0',sunI:.7,fogA:'#c8a070',fogB:'#c8a070'}):B;
+window.w=S.makeWorld({lookA:LA,lookB:LB,sky:!/chapel|exch/.test(q[0]),still:q[1]==='still',flip:q[1]==='still'});
+window.H=S.sets[q[0]](w,{still:q[1]==='still'}); S.R.fx.rain.value=q[1]==='still'||q[2]?0:1;
+window.ps=[];window.P=(n,x,z,ry,pose)=>{const p=new S.Person(n);p.place(x,z,ry,H.y);if(pose)p.pose=p.rest=pose;w.root.add(p.g);p.layer(0);ps.push(p);return p};
+window.shot=(p,t,f)=>{const c=S.R.cam;c.position.set(...p);c.fov=f;c.aspect=S.R.w/S.R.h;c.lookAt(...t);c.updateProjectionMatrix();c.updateMatrixWorld()};
+window.step=(n,dt=.05)=>{for(let i=0;i<n;i++){S.tick(dt);w.ticks.forEach(f=>f(dt,S.time));ps.forEach(p=>p.update(dt))}};
+window.draw=()=>S.R.render(w); shot([0,2.5,10.5],[0,1.7,-2],36); step(5); draw();
+</script></body></html>
