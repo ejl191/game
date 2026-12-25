@@ -27,7 +27,7 @@ const setup = c => {
   const z = new S.Kit(6); for (let i = 0; i < 4; i++) z.ring(-.1, H.y + .62, -1.22 + i * .08, .34 - i * .02, .05, ['#b0563c', '#a04a34'], { seg: 26, ts: 8 }); z.cyl(.24, H.y + .3, -.96, .045, .055, .16, '#d9b25a'); c.hose = z.mesh(); w.add(c.hose, 2); c.hose.visible = !S.is('gothose'); const y = new S.Kit(6); y.box(-.1, H.y, -1.32, .12, 1.0, .12, '#6a4c36'); y.box(-.1, H.y + .74, -1.1, .1, .08, .42, '#6a4c36'); y.box(-3.35, H.y + 1.1, .42, .5, .07, .36, '#7a3a2e', { rx: .25 }); y.box(-3.35, H.y + 1.17, .42, .44, .03, .3, '#efe2c2', { rx: .25 }); w.add(y.mesh());
 };
 S.scene('deck2', {
-  world: () => ({ lookA: 1, lookB: 1, still: true, flip: true }), lookA: () => L.up(), lookB: () => L.wet(), build: w => S.sets.ferry(w), rain: 1, music: 'slack', amb: { rain: 1.1, water: 1, engine: .6 },
+  world: () => ({ lookA: 1, lookB: 1, still: true, flip: true }), lookA: () => L.up(), lookB: () => L.wet(), build: w => S.sets.ferry(w, { noTower: true }), rain: 1, music: 'slack', amb: { rain: 1.1, water: 1, engine: .6 },
   walk: [[-5.2, .5, 5.5, 1.35]], block: [[-2.65, .5, .55], [3.0, .42, .3]], spots: { start: [.4, 1.05, -.8], quay: [4.9, 1.0, -1.2], resume: [.4, 1.05, .2] },
   shots: { main: { p: [.35, 2.7, 9.6], t: [.35, 1.6, 0], f: 37, track: [-1.7, 1.7, .38] }, wide: { p: [-1.0, 2.6, 13], t: [-1.0, 2.6, 0], f: 40 }, scup: { p: [1.5, 1.95, 5.2], t: [1.3, .85, 1.2], f: 40 }, rail: { p: [1.4, 1.95, 7.4], t: [1.4, .1, 1.5], f: 49 }, log: { p: [-3.0, 2.8, 3.2], t: [-3.2, 1.95, 0], f: 32 }, sit: { p: [-2.0, 2.2, 4.0], t: [-2.4, 1.75, .3], f: 34 } },
   setup,

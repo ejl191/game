@@ -79,7 +79,10 @@ A.ambience = o => {
 };
 
 /* ---------- effects ---------- */
+/* two people singing: one goes up while the other goes down */
+const voice = (ns, d, v, cut) => t => ns.forEach((n, i) => reed(hz(n), t + i * d, v, i === ns.length - 1 ? d * 2.4 : d * 1.05, cut, sfx));
 const FX = {
+  sing_up: voice(['F4', 'G4', 'A4', 'C5'], .24, .07, 1100), sing_dn: voice(['C5', 'Bb4', 'G4', 'E4'], .24, .07, 1100), sing_hold: voice(['F4'], .8, .08, 1100), hum_dn: voice(['F4', 'E4', 'D4', 'C4'], .24, .08, 1500), hum_up: voice(['C4', 'D4', 'E4', 'G4'], .24, .08, 1500), hum_hold: voice(['A4'], .8, .08, 1500),
   step: t => { hiss(t, .07, .05, 'bandpass', 300 + Math.random() * 260, 1.2); hiss(t + .02, .04, .018, 'highpass', 2600); }, tap: t => pluck(740, t, .05, .18, sfx), open: t => { pluck(520, t, .05, .25, sfx); pluck(780, t + .05, .04, .25, sfx); }, close: t => { pluck(780, t, .04, .2, sfx); pluck(520, t + .05, .04, .25, sfx); },
   get: t => ['D5', 'A5', 'D6'].forEach((n, i) => pluck(hz(n), t + i * .08, .12, .9, sfx)), solve: t => ['D5', 'F5', 'A5', 'D6', 'F6'].forEach((n, i) => pluck(hz(n), t + i * .1, .12, 1.6, sfx)), no: t => { pluck(196, t, .09, .25, sfx); pluck(185, t + .1, .08, .35, sfx); },
   bell: t => ding(620, t, .28, 3.2), chime: t => { ding(1240, t, .07, 2.6); ding(1860, t + .07, .05, 2.2); }, toll: t => { ding(118, t, .5, 7); ding(177, t + .01, .2, 6); },

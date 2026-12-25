@@ -195,6 +195,9 @@ const DEF = {
   shear: { skin: '#26383c', hairC: '#333', hair: 'helmet', noHead: true, coat: '#33474a', coat2: '#26383c', glove: '#5b4334', trousers: '#26302f', boots: '#2a2422', belt: '#4a3526', trim: '#1c2a2c', button: '#a8763e', hem: .24, flare: .13, girth: 1.18, scale: 1.24 }
 };
 
+/* the captain from underneath, once her mother has seen to her */
+DEF.nell = Object.assign({}, DEF.captain, { scarf: '#c23f2c' });
+
 /* ---------- poses: joint angles in radians, on top of standing at ease ---------- */
 const BASE = { armL: [.04, 0, .055], armR: [.04, 0, -.055], foreL: [-.22, 0, 0], foreR: [-.22, 0, 0], handL: [0, 0, -.05], handR: [0, 0, .05], legL: [0, 0, .03], legR: [0, 0, -.03] };
 const POSE = {

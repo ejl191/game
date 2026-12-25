@@ -89,8 +89,8 @@ async function finale(c) {
 }
 /* and on the other side */
 S.scene('end3', {
-  hero: 'other', alone: true, world: () => ({ lookA: 1, lookB: 1 }), lookA: () => L.night(), lookB: () => L.nightB(), build: w => S.sets.ferry(w, { clock: { h: 4, m: 11 } }), rain: 0, music: null, amb: { water: 1 }, vig: .6, walk: [[-5.2, .5, 5.5, 1.35]], spots: { start: [2.9, .75, -.6] },
-  shots: { main: { p: [.6, 2.6, 8.2], t: [.6, 1.7, 0], f: 38 }, wide: { p: [-2.4, 2.4, 15], t: [-2.4, 4.0, 0], f: 44 }, bell: { p: [-.5, 2.5, 3.4], t: [-.5, 2.3, 0], f: 30 }, face: { p: [1.7, 2.6, 4.4], t: [2.4, 2.15, .7], f: 34 } },
+  hero: 'other', alone: true, world: () => ({ lookA: 1, lookB: 1 }), lookA: () => L.night(), lookB: () => L.nightB(), build: w => S.sets.ferry(w, { noTower: true, solo: true, flood: .5, lit: 1 }), rain: 0, music: null, amb: { water: 1 }, vig: .6, walk: [[-5.2, .5, 5.5, 1.35]], spots: { start: [2.9, .75, -.6] },
+  shots: { main: { p: [.6, 2.6, 8.2], t: [.6, 1.7, 0], f: 38 }, wide: { p: [-1.2, 2.4, 14.5], t: [-1.2, 3.1, 0], f: 43 }, bell: { p: [-.5, 2.5, 3.4], t: [-.5, 2.3, 0], f: 30 }, face: { p: [1.7, 2.6, 4.4], t: [2.4, 2.15, .7], f: 34 } },
   setup(c) { let sw = 0; c.H.bell.visible = true; c.ring = () => { sw = 1; }; c.w.tick((dt, t) => { sw = S.damp(sw, 0, .9, dt); c.H.bell.rotation.z = Math.sin(t * 7) * sw * .55; }); },
   async enter(c) {
     const h = c.hero; h.pose = 'think'; h.mood = h.face = 'sad'; S.shot('wide'); S.fade(0, 1.6); await S.wait(1.4); await S.play('> And a long way off, exactly where I was standing, there was a boat with nobody awake on it but me.'); S.shot('bell', .5); await S.wait(1.8); for (let i = 0; i < 3; i++) { c.ring(); S.A.play('bell'); await S.wait(1.15); } await S.wait(1.5); S.shot('face', .8); await S.wait(.5); h.pose = 'idle'; h.face = 'wow'; h.look = [-.63, 2.3, .1]; h.faceTo(-.6, .4, .3); await S.wait(1.6);

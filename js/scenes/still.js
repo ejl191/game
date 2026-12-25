@@ -77,7 +77,7 @@ async function shearwater(c) {
 
 /* ---------- the last scene ---------- */
 S.scene('finale', {
-  world: () => ({ lookA: 1, lookB: 1, still: true, flip: true }), lookA: () => L.dusk({ hor: '#d8987c' }), lookB: () => L.dusk(), build: w => S.sets.ferry(w), rain: 1, music: 'above', amb: { rain: 1.1, water: 1, engine: .7 },
+  world: () => ({ lookA: 1, lookB: 1, still: true, flip: true }), lookA: () => L.dusk({ hor: '#d8987c' }), lookB: () => L.dusk(), build: w => S.sets.ferry(w, { noTower: true }), rain: 1, music: 'above', amb: { rain: 1.1, water: 1, engine: .7 },
   walk: [[-5.2, .5, 5.5, 1.35]], block: [], spots: { start: [2.6, 1.15, -.6] },
   shots: { main: { p: [1.2, 2.5, 7.2], t: [1.0, 2.2, 0], f: 33 }, near: { p: [2.6, 2.7, 4.2], t: [2.5, 2.3, 0], f: 32 }, cap: { p: [-2.3, 2.6, 4.2], t: [-2.6, 2.25, .5], f: 32 }, name: { p: [.4, 1.35, 6.4], t: [.4, .62, 1.7], f: 36 }, rail: { p: [2.0, 1.95, 7.2], t: [2.0, .2, 1.5], f: 48 }, below: { p: [1.9, 1.5, 5.9], t: [1.9, -1.95, 1.25], f: 17 }, end: { p: [.5, 3.2, 15], t: [.4, 2.6, 0], f: 42 } },
   setup(c) { c.lag = 0; const wu = c.w.water.userData.water; wu.uSoft.value = .25; wu.uAmp.value = .4; c.w.lamp(2.2, 2.4, 3.6, '#ffd2a8', 9, 3, 7); const k = c.add('captain', 'captain', { x: -2.6, z: .75, ry: 2.6, pose: 'hold', layer: 2 }); k.rest = 'hold'; c.H.smoke.visible = true; c.w.tick(dt => { c.H.fly.rotation.z -= dt * 7; }); const o = c.add('other', 'other', { x: 2.0, z: 1.25, ry: 0, layer: 1 }); o.rest = 'idle'; c.add('capA', 'captain', { x: -2.75, z: .72, ry: .35, pose: 'pipe', layer: 1 }); },
