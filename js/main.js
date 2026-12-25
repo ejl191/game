@@ -50,5 +50,7 @@ let last = 0, acc = 0, n = 0; const loop = now => {
   S.inTitle = true; S.ui.init(); S.fit(true); addEventListener('resize', () => S.fit()); if (window.visualViewport) visualViewport.addEventListener('resize', () => S.fit()); $('view').addEventListener('webglcontextlost', e => { e.preventDefault(); S.save(); }); $('view').addEventListener('webglcontextrestored', () => location.reload());
   await Promise.race([Promise.all(['600 40px "Grenze Gotisch"', '500 18px "Alegreya Sans"', 'italic 500 18px "Alegreya"'].map(f => document.fonts.load(f))).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
   requestAnimationFrame(t => { last = t; loop(t); }); S.makeIcons(); await S.goto('title'); S.ready = true; buttons();
+  /* when a new version of the page replaces this one mid-game, carry straight on */
+  const hot = window.claude && window.claude.hot; if (hot) try { const carry = d => { if (d && d.state && d.state.v === 1 && S.inTitle) begin(d.state); }; hot.snapshot(() => ({ state: S.inTitle ? null : S.readSave() })); if (hot.ready) hot.ready(carry); else carry(hot.data); } catch (e) { /* the title is fine */ }
 })();
 }

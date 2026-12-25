@@ -5,6 +5,7 @@ const S = window.SG, L = S.looks;
 const flat = () => S.is('jam') && S.is('hung'), agree = () => { const t = S.val('hands') || [9, 10]; return t[0] % 12 === 2 && t[1] === 45; };
 const setup = c => {
   const H = c.H, w = c.w; c.lag = 1.15; const t = S.val('hands') || [9, 10]; H.dial.userData.set(...t); H.pendOn = S.is('jam') ? 0 : 1; H.bucket.visible = S.is('hung'); H.onTick = i => S.A.play(i ? 'tick' : 'tock'); H.onDrip = b => S.A.play(b ? 'plonk' : 'drip');
+  w.lamp(.6, 2.9, 3.2, '#ffd8b0', 13, 9, 9);
   const p = S.punt(); p.position.set(2.15, .03, .1); p.rotation.y = Math.PI / 2; w.add(p); w.tick((dt, q) => { p.position.y = .03 + Math.sin(q * .9) * .012; });
   const wu = w.water.userData.water; wu.uSoft.value = .25; w.tick(dt => { wu.uAmp.value = S.damp(wu.uAmp.value, flat() ? .025 : S.is('jam') || S.is('hung') ? .14 : .26, 1.6, dt); });
   if (S.is('jam')) wedge(c); c.cat({ x: 3.4, z: -2.55, ry: -.1, layer: 2 }); const g = c.cat({ x: 3.4, z: -2.55, ry: -.1, layer: 3, extra: true }); g.mat.userData.u.uEmit.value = .5;
@@ -47,6 +48,6 @@ async function hands(c) {
 }
 async function cross(c) {
   if (!flat()) return 'Not while it’s rippling. A crumpled door, he said.'; if (!agree()) return 'The water’s ready. The clocks aren’t. I don’t want to arrive in a different evening.';
-  c.hero.turn(0); S.shot('kneel', 1.2); c.camLock = c.moved = true; c.lag = .5; c.hero.pose = 'kneel'; await S.wait(1.4); await S.play('B: Now. Keep still, and let it look at *you*.\nT(worry): What if it doesn’t like what it sees?\nB: Then you’ll be wet.'); c.hero.pose = 'water'; await S.wait(1.6); S.shot('over', .7); c.lag = 0; await S.wait(2.2); S.A.play('cross'); const f = S.R.fx; S.tween(3, k => { f.warp.value = k; S.cam.roll = k * k * 1.2; }); S.shot({ p: [0, 1.3, 1.5], t: [0, -.6, 1.3], f: 40 }, .8); await S.wait(1.6); await S.tween(1.3, k => { f.white.value = k; }); await S.goto('still', { white: true, cut: true, keep: true });
+  c.hero.turn(0); S.shot('kneel', 1.2); c.camLock = c.moved = true; c.lag = .5; c.hero.pose = 'kneel'; await S.wait(1.4); await S.play('B: Now. Keep still, and let it look at *you*.\nT(worry): What if it doesn’t like what it sees?\nB: Then you’ll be wet.'); c.hero.pose = 'water'; await S.wait(1.6); S.shot('over', .7); c.lag = 0; await S.wait(2.2); S.A.play('cross'); const f = S.R.fx; S.tween(2.8, k => { if (S.cur !== c) return; f.warp.value = k; S.cam.roll = k * k * 1.2; }); S.shot({ p: [0, 1.3, 1.5], t: [0, -.6, 1.3], f: 40 }, .8); await S.wait(1.6); await S.tween(1.3, k => { f.white.value = k; }); await S.goto('still', { white: true, cut: true, keep: true });
 }
 }
